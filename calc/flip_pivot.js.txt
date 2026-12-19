@@ -1,0 +1,21 @@
+// Pivot placed directly above the roller (pendulum), distance Lp above the roller centre. Which Lp and release point keep the roller from pushing into the sheet,
+// and is the roller clear of the sheet after how much swing?
+const g = require('./geom.js');
+const { SIDE, flapPoly, polyD, FLAP_T, PIN_R, rotAbout } = g;
+for (const k of ['L', 'R']) {
+  const S = SIDE[k], dir = k === 'L' ? 1 : -1;     // + = CCW swings the roller toward +x (inboard for the left)
+  console.log(`\n${k}: pivot straight above the roller; min roller-to-sheet clearance (mm, negative = pushes the sheet) and swing angle needed to be clear of the tip (>= 0.3 mm and beyond the tip)`);
+  console.log('  release t:   Lp=15           Lp=25           Lp=35           Lp=50');
+  for (const t of [0.1, 0.2, 0.3, 0.4, 0.5]) {
+    const K = S.Kh(S.thOf(t)), poly = flapPoly(S, t); let row = `  ${t.toFixed(1)}      `;
+    for (const Lp of [15, 25, 35, 50]) {
+      const Q = [K[0], K[1] + Lp]; let worst = 1e9, clear = null;
+      for (let f = 0; f <= 60; f += 0.5) {
+        const Kf = rotAbout(K, Q, dir * f); const c = polyD(Kf, poly) - FLAP_T / 2 - PIN_R;
+        worst = Math.min(worst, c); if (f > 1 && c > 0.3 && clear === null && (Kf[0] - K[0]) * dir > 0) clear = f;
+      }
+      row += `  ${worst.toFixed(1)}mm@${clear === null ? '--' : clear + 'deg'}      `;
+    }
+    console.log(row);
+  }
+}

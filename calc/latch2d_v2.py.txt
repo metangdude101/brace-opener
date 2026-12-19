@@ -1,0 +1,56 @@
+"""Second 2D attempt: LOW wall (so the post passes over it when opening) and a BEVELLED leaf (so the closing push turns downward).
+Same frames and conventions as calc/latch2d.py (arm frame, origin = finger pivot Q, u = world x for the left side).
+Run: python3 -I calc/latch2d_v2.py"""
+import math, itertools, importlib.util
+spec = importlib.util.spec_from_file_location("L", "calc/latch2d.py")
+src = open("calc/latch2d.py").read().split("# ---------------- choose the post")[0]
+ns = {}; exec(src, ns)
+rot, dist, circle_poly_gap = ns["rot"], ns["dist"], ns["circle_poly_gap"]
+D0, RD, PV, BODY, PL, R_POST, Pw, Qw = ns["D0"], ns["RD"], ns["PV"], ns["BODY"], ns["PL"], ns["R_POST"], ns["Pw"], ns["Qw"]
+def arm_to_world(p): return (p[0] + Qw[0], p[1] + Qw[1])
+def post_in_arm(post_w, th):
+    p = rot(post_w, -th, Pw); return (p[0] - Qw[0], p[1] - Qw[1])
+def build(v_top, bev, v_w, blade_x):
+    """returns polygons in the rocker frame at rho = 0: body, wall, leaf (rotating about PL)"""
+    x0, x1 = blade_x - 1.5, blade_x + 1.5
+    leaf = [(x0, PL[1]), (x1, PL[1]), (x1, v_top - bev), (x0 + 0.0, v_top)]     # inboard face slants outboard over the top `bev` mm: a bevel
+    wall = [(x0 - 4.5, -12.0), (x0, -12.0), (x0, v_w), (x0 - 4.5, v_w)]
+    tail = [(-28.0, -2.0), (x0 - 4.5, -2.0), (x0 - 4.5, -12.0), (-28.0, -12.0)]
+    return BODY, [wall, tail], leaf
+def rp(poly, rho): return [rot(p, rho, PV) for p in poly]
+def lp(poly, lam, rho): return rp([rot(p, lam, PL) for p in poly], rho)
+def evaluate(v_top, bev, v_w, blade_x, trip_arm, verbose=False):
+    body, fixed, leaf = build(v_top, bev, v_w, blade_x)
+    # place the post: at trip_arm (deg) its centre touches the leaf's inboard face, 0.6 mm below the top
+    c_arm = (blade_x + 1.5 + R_POST * 0.72, v_top - 0.6 + R_POST * 0.3)
+    post_w = rot(arm_to_world(c_arm), trip_arm, Pw)
+    # CLOSING (rigid leaf, rocker free to turn CCW up to 45 deg)
+    rho = 0.0; max_rho = 0.0; ok_close = True; th_clear = None; stuck_at = None
+    ths = [x * 0.1 for x in range(int((trip_arm + 8) * 10), -120, -1)]
+    for th in ths:
+        pc = post_in_arm(post_w, th)
+        found = None
+        for r in [i * 0.1 for i in range(int(rho * 10), 451)]:
+            polys = [rp(body, r)] + [rp(f, r) for f in fixed] + [lp(leaf, 0, r)]
+            if min(circle_poly_gap(pc, R_POST, p) for p in polys) >= -1e-6: found = r; break
+        if found is None: ok_close = False; stuck_at = th; break
+        rho = found; max_rho = max(max_rho, rho)
+        if th_clear is None and circle_poly_gap(D0, RD, rp(body, rho)) >= 0.3: th_clear = th
+        polys0 = [rp(body, 0)] + [rp(f, 0) for f in fixed] + [lp(leaf, 0, 0)]
+        if min(circle_poly_gap(pc, R_POST, p) for p in polys0) >= 0: rho = 0.0
+    # OPENING (rocker blocked at 0, leaf folds CW up to 85 deg)
+    ok_open = True; max_fold = 0.0; stuck_open = None
+    for th in [x * 0.1 for x in range(-100, int((trip_arm + 12) * 10))]:
+        pc = post_in_arm(post_w, th); found = None
+        for l in [-i * 0.5 for i in range(0, 171)]:
+            polys = [rp(body, 0)] + [rp(f, 0) for f in fixed] + [lp(leaf, l, 0)]
+            if min(circle_poly_gap(pc, R_POST, p) for p in polys) >= -1e-6: found = l; break
+        if found is None: ok_open = False; stuck_open = th; break
+        max_fold = max(max_fold, -found)
+    return dict(ok_close=ok_close, ok_open=ok_open, max_rho=max_rho, th_clear=th_clear, max_fold=max_fold, stuck_at=stuck_at, stuck_open=stuck_open)
+best = []
+for v_top, bev, v_w, bx in itertools.product((6, 8, 10), (0, 3, 5), (-2, 0, 1.5), (-33.0, -30.0)):
+    for trip in (7.5,):
+        r = evaluate(v_top, bev, v_w, bx, trip)
+        tag = ("closes" if r["ok_close"] else "STUCK closing at arm %.1f" % (r["stuck_at"] if r["stuck_at"] is not None else 0)) + ", " + ("opens" if r["ok_open"] else "STUCK opening at arm %.1f" % (r["stuck_open"] if r["stuck_open"] is not None else 0))
+        print(f"top {v_top:2d} bevel {bev} wall top {v_w:4.1f} blade x {bx:6.1f}: {tag}; max rocker {r['max_rho']:5.1f} deg, fold {r['max_fold']:5.1f} deg, nose clear at arm {r['th_clear']}")

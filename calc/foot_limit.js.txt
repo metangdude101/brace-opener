@@ -1,0 +1,26 @@
+// How far into the closing stroke can the HOOKED roller travel before it touches the foot?
+// Foot proxy: the closed-flap profile (outer shell surface) pulled in by SOCK (shell thickness + sock/liner), closed across the gap.
+// The roller path is the hooked roller position for arm angle th (from calc/geom.js, the v7 model).  Roller radius 3.
+const g = require('./geom.js');
+const fs = require('fs');
+const D = JSON.parse(fs.readFileSync('../scans/sections_clean.json'));
+const XC = 65.95;
+const prof = D.front_closed.map(([x, y]) => [x - XC, y]);          // front section, the one the hooks sit at
+const polyClosed = prof.concat([prof[0]]);                          // close across the gap between the tips
+function inside(p, poly) { let c = false; for (let i = 0; i < poly.length - 1; i++) { const a = poly[i], b = poly[i + 1]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < a[0] + (p[1] - a[1]) * (b[0] - a[0]) / (b[1] - a[1])) c = !c; } return c; }
+function segD(p, a, b) { const abx = b[0] - a[0], aby = b[1] - a[1]; const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * abx + (p[1] - a[1]) * aby) / (abx * abx + aby * aby + 1e-12))); return Math.hypot(p[0] - a[0] - t * abx, p[1] - a[1] - t * aby); }
+function sdist(p, poly) { let m = 1e9; for (let i = 0; i < poly.length - 1; i++) m = Math.min(m, segD(p, poly[i], poly[i + 1])); return inside(p, poly) ? -m : m; }  // negative = inside the closed shell
+const R_ROLL = 3.0;
+for (const SOCK of [1.2, 3, 5]) {
+  console.log(`\n=== foot surface starts this far inside the scanned outer surface: ${SOCK} mm ===`);
+  for (const k of ['L', 'R']) {
+    const S = g.SIDE[k]; let line = ` ${k}  t:`; let tclear = null;
+    for (let t = 1.0; t >= -0.001; t -= 0.1) {
+      const th = S.thOf(Math.max(0, t)); const K = S.Kh(th);
+      const gap = sdist(K, polyClosed) + SOCK - R_ROLL;      // foot starts SOCK mm inside the outer surface; sdist is negative inside. >0 = roller clear of the foot
+      line += `  ${t.toFixed(1)}:${gap.toFixed(1)}`;
+      if (gap < 0 && tclear === null) tclear = t;
+    }
+    console.log(line + `     -> roller first touches the foot at t = ${tclear === null ? 'never' : tclear.toFixed(1)} (so release must happen at a larger opening than this)`);
+  }
+}

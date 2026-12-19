@@ -1,0 +1,61 @@
+"""Slim 'tadpole' rocker: a nose block + a pivot disc joined by a hull.  Looks for a pivot and nose where, with the rocker rotated far enough for the nose to clear,
+the dowel can swing all the way through its flip (0..55 deg) without touching the rocker.   LEFT side, arm frame (u inboard, v up, origin = finger pivot Q).
+Run: python3 -I calc/latch_tadpole.py"""
+import math, itertools
+def rot(p, a, c=(0.0, 0.0)):
+    r = math.radians(a); x, y = p[0]-c[0], p[1]-c[1]
+    return (c[0] + x*math.cos(r) - y*math.sin(r), c[1] + x*math.sin(r) + y*math.cos(r))
+def hull(pts):
+    pts = sorted(set(pts))
+    def cross(o, a, b): return (a[0]-o[0])*(b[1]-o[1]) - (a[1]-o[1])*(b[0]-o[0])
+    lo = []
+    for p in pts:
+        while len(lo) >= 2 and cross(lo[-2], lo[-1], p) <= 0: lo.pop()
+        lo.append(p)
+    up = []
+    for p in reversed(pts):
+        while len(up) >= 2 and cross(up[-2], up[-1], p) <= 0: up.pop()
+        up.append(p)
+    return lo[:-1] + up[:-1]
+def seg_d(p, a, b):
+    abx, aby = b[0]-a[0], b[1]-a[1]; L2 = abx*abx + aby*aby
+    t = 0.0 if L2 == 0 else max(0.0, min(1.0, ((p[0]-a[0])*abx + (p[1]-a[1])*aby)/L2))
+    return math.hypot(p[0]-a[0]-t*abx, p[1]-a[1]-t*aby)
+def inside(p, poly):
+    c = False
+    for i in range(len(poly)):
+        a, b = poly[i], poly[(i+1) % len(poly)]
+        if (a[1] > p[1]) != (b[1] > p[1]) and p[0] < a[0] + (p[1]-a[1])*(b[0]-a[0])/(b[1]-a[1]): c = not c
+    return c
+def gap(c, r, poly):
+    d = min(seg_d(c, poly[i], poly[(i+1) % len(poly)]) for i in range(len(poly)))
+    return -(d + r) if inside(c, poly) else d - r
+RD = 3.0
+def disc(c, r, n=14): return [(c[0] + r*math.cos(2*math.pi*i/n), c[1] + r*math.sin(2*math.pi*i/n)) for i in range(n)]
+def rocker(PV, nose_u0, nose_u1, nose_v):
+    pts = [(nose_u0, nose_v), (nose_u1, nose_v), (nose_u1 - 0.8, nose_v - 2.5), (nose_u0, nose_v - 2.5)] + disc(PV, 5.0)
+    return hull(pts)
+def evaluate(D0, PV, nu0, nu1, nv, rho_max=35.0):
+    body = rocker(PV, nu0, nu1, nv)
+    g0 = gap(D0, RD, body)
+    if g0 < -0.05 or g0 > 0.3: return None
+    rho_c = next((r/10 for r in range(0, int(rho_max*10)) if gap(D0, RD, [rot(p, r/10, PV) for p in body]) >= 0.5), None)
+    if rho_c is None: return None
+    worst = 1e9
+    for phi in range(6, 58, 2):
+        d = rot(D0, phi)
+        worst = min(worst, gap(d, RD, [rot(p, rho_c + 2.0, PV) for p in body]))
+    return rho_c, worst
+if __name__ == "__main__":
+    res = []
+    for ang in (0, 15, -15):
+        for R in (22.0, 26.0):
+            D0 = (-R*math.cos(math.radians(ang)), R*math.sin(math.radians(ang)))
+            for pu, pv, nw in itertools.product(range(-44, -18, 3), range(int(D0[1]) - 30, int(D0[1]) + 4, 3), (5.0, 7.0)):
+                PV = (float(pu), float(pv))
+                nu0, nu1, nv = D0[0] - nw*0.5, D0[0] + nw*0.5 + 1.0, D0[1] - RD
+                r = evaluate(D0, PV, nu0, nu1, nv)
+                if r: res.append((r[1], r[0], ang, R, PV, nw))
+    res.sort(reverse=True)
+    print(len(res), "feasible hold layouts; best by sweep clearance (mm, dowel flip clear of the rocker rotated 2 deg past clearing):")
+    for r in res[:10]: print(f"  clearance {r[0]:5.2f}  nose clears at rocker {r[1]:4.1f} deg  dowel at angle {r[2]:+d} deg radius {r[3]:.0f}  pivot {r[4]}  nose width {r[5]}")

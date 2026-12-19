@@ -1,0 +1,16 @@
+// Where is there room for the latch?  The finger pivots at Q (arm top, (-46,84) on the left).  The arm plate runs from P=(-58,-10) up to Q.
+// The sear pivot found by the search sits 22-30 mm BELOW the finger pivot and 18-22 mm inboard of... check what is physically there.
+const g = require('./geom.js');
+const S = g.SIDE.L; const P = [-58, -10], Q = [-46, 84];
+// arm plate centre line from P to Q; at the sear height (Q - 30 mm in z) where is the arm in x, in the frame u = inboard = +x for the left side?
+for (const dz of [10, 20, 30]) {
+  const z = Q[1] - dz, t = (z - P[1]) / (Q[1] - P[1]); const x = P[0] + t * (Q[0] - P[0]);
+  console.log(`at ${dz} mm below the finger pivot the arm centre line is at x = ${x.toFixed(1)}  (that is u = ${(x - Q[0]).toFixed(1)} from the finger pivot); arm plate is about 16 mm wide, so it spans u from ${(x - Q[0] - 8).toFixed(1)} to ${(x - Q[0] + 8).toFixed(1)}`);
+}
+// Sear layout from calc/latch_path.py (left): dowel D0 (-18.1,-8.5), nose 5 wide, leg 3.5 wide, pivot disc radius 4.5 at (-18.1,-30.5), all in (u, v) from the finger pivot.
+// Compare with the arm plate edge computed above (u from about -12 to +7 at 20-30 mm below the finger pivot).
+const sear_u_min = -18.1 - 4.5, sear_u_max = -18.1 + 4.5;
+for (const dz of [20, 30]) {
+  const z = Q[1] - dz, t = (z - P[1]) / (Q[1] - P[1]); const x = P[0] + t * (Q[0] - P[0]); const edge = x - Q[0] - 8;
+  console.log(`at ${dz} mm below the finger pivot: arm plate outboard edge at u = ${edge.toFixed(1)}; sear disc spans u ${sear_u_min.toFixed(1)}..${sear_u_max.toFixed(1)} -> gap ${(edge - sear_u_max).toFixed(1)} mm (positive = clear in the front view)`);
+}

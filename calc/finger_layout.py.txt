@@ -1,0 +1,43 @@
+"""Layout of the sprung finger, in the finger-local frame (origin = finger pivot Q, u inboard, v up), flip angle phi counter-clockwise in (u, v).
+Checks: (1) rubber-band spring pegs: torque over the flip, (2) the rear-cheek stop tab vs the stop dowel, (3) the latch pin lug swing.
+Run: python3 -I calc/finger_layout.py"""
+import math
+def rot(p, a): c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); return (p[0]*c - p[1]*s, p[0]*s + p[1]*c)
+def cross(a, b): return a[0]*b[1] - a[1]*b[0]
+# ---- (1) band spring: peg A on the rear-cheek tab (finger), peg B on the arm horn.  Band force F(L) = K*(L - L_REST) per band, never negative.
+L_REST, K = 12.0, 0.35            # one O-ring / hair-band: rest length 12 mm, 0.35 N/mm (a guess; bands vary a lot)
+def torque(A, B, phi, nb=1):
+    a = rot(A, phi); d = (B[0]-a[0], B[1]-a[1]); L = math.hypot(*d)
+    F = nb * K * max(0.0, L - L_REST)
+    return cross(a, (d[0]/L*F, d[1]/L*F)), L, F          # N*mm, mm, N   (positive = CCW = toward flipped)
+print("band spring torque (N*mm) over the flip, A = peg on the rear-cheek tab, B = peg on the arm horn")
+best = None
+for ra in (18, 21, 24):
+    for bu in (-26, -30, -34):
+        for bv in (10, 16, 22, 28):
+            A = (0.0, ra); B = (bu, bv)
+            tqs = [torque(A, B, p)[0] for p in range(0, 61, 5)]
+            ok = min(tqs) > 0
+            score = min(tqs[:3])           # strongest in the first 10 deg (where the flap is still pushing)
+            if ok and (best is None or score > best[0]): best = (score, ra, B, tqs)
+print(" best (ra %d, B %s): torque at flip 0..60 deg every 5: %s" % (best[1], best[2], [round(t) for t in best[3]]))
+ra, B = best[1], best[2]
+for nb in (1, 2, 3):
+    t0, L0, F0 = torque((0, ra), B, 0, nb); t1, L1, F1 = torque((0, ra), B, 55, nb)
+    print(f"  {nb} band(s): start torque {t0:5.0f} N*mm (tension {F0:4.1f} N, band length {L0:4.1f} mm) -> at 55 deg {t1:5.0f} N*mm (length {L1:4.1f} mm)")
+# ---- (2) stop: rear-cheek tab is a hull of the R9 disc and an r4 circle at (0, ra); stop dowel (r2) at polar (rd, ang)
+def hit_angle(tab_r, dowel_r, dowel_ang, rd=15.0):
+    dow = (rd*math.cos(math.radians(dowel_ang)), rd*math.sin(math.radians(dowel_ang)))
+    pts = []
+    for i in range(0, 361, 3):                   # boundary points of the tab capsule (circle r4 at (0,tab_r))
+        pts.append((4.0*math.cos(math.radians(i)), tab_r + 4.0*math.sin(math.radians(i))))
+    for phi in [x/4 for x in range(0, 400)]:
+        for p in pts:
+            q = rot(p, phi)
+            if math.hypot(q[0]-dow[0], q[1]-dow[1]) < 2.0 + 0.0: return phi
+    return None
+for ang in (150, 160, 170):
+    print(f"stop dowel at 15 mm, {ang} deg: the tab stops the finger at phi = {hit_angle(ra, 2.0, ang)} deg")
+# ---- (3) latch lug: where does the lug end go when the finger flips 55 deg (finger local coordinates)?
+lug = (-3.0, -23.8)
+print("latch lug (local u,v) at flip 0 / 30 / 55:", [tuple(round(c, 1) for c in rot(lug, p)) for p in (0, 30, 55)])

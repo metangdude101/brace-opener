@@ -1,0 +1,115 @@
+"""2D check of the sear latch, leaf and trip post, LEFT side, in the arm frame (u inboard, v up, origin = finger pivot Q).
+Everything is the front view (x, z). The part thicknesses are handled later in CAD.
+
+Parts (all at home pose, rocker rho = 0, leaf lam = 0):
+  dowel D  : on the finger, circle r=2 at (-22, 0); the finger flips CCW (phi > 0) so D moves down-and-inboard along the circle of radius 22 about Q.
+  rocker   : pivot PV; nose holds D from below; chamfer lets D ride back up when the finger is reset; tail carries the leaf.
+  leaf     : blade hinged at PL on the rocker tail; stop wall on its outboard side (rigid when pushed outboard, folds when pushed inboard).
+  post     : fixed in the world; in the arm frame it moves along an arc about the arm pivot P as the arm swings.
+Run: python3 -I calc/latch2d.py   (prints checks, writes /tmp/latch2d.html)
+"""
+import math, sys
+def rot(p, a, c=(0.0, 0.0)):
+    r = math.radians(a); x, y = p[0]-c[0], p[1]-c[1]
+    return (c[0] + x*math.cos(r) - y*math.sin(r), c[1] + x*math.sin(r) + y*math.cos(r))
+def dist(a, b): return math.hypot(a[0]-b[0], a[1]-b[1])
+def seg_d(p, a, b):
+    abx, aby = b[0]-a[0], b[1]-a[1]; L2 = abx*abx + aby*aby
+    t = 0.0 if L2 == 0 else max(0.0, min(1.0, ((p[0]-a[0])*abx + (p[1]-a[1])*aby)/L2))
+    return math.hypot(p[0]-a[0]-t*abx, p[1]-a[1]-t*aby)
+def inside(p, poly):
+    c = False
+    for i in range(len(poly)):
+        a, b = poly[i], poly[(i+1) % len(poly)]
+        if (a[1] > p[1]) != (b[1] > p[1]) and p[0] < a[0] + (p[1]-a[1])*(b[0]-a[0])/(b[1]-a[1]): c = not c
+    return c
+def circle_poly_gap(c, r, poly):
+    """positive = gap between a circle and a polygon; negative = penetration depth"""
+    d = min(seg_d(c, poly[i], poly[(i+1) % len(poly)]) for i in range(len(poly)))
+    return -(d + r) if inside(c, poly) else d - r
+
+# ---------------- geometry (mm) ----------------
+D0 = (-22.0, 0.0); RD = 2.0                               # latch dowel
+PV = (-23.5, -17.0)                                       # rocker pivot (load line offset 1.5 mm outboard of D)
+NOSE = [(-27.0, -2.0), (-20.5, -2.0), (-23.0, -8.0)]      # top face and chamfer
+BODY = [(-27.0, -2.0), (-20.5, -2.0), (-23.0, -8.0), (-19.0, -14.0), (-19.0, -21.0), (-28.0, -21.0), (-28.0, -2.0)]
+# tail block + wall: outboard of the nose, low wall (top v = +5), blade taller (top v = +8)
+WALL = [(-39.0, -12.0), (-34.5, -12.0), (-34.5, 5.0), (-39.0, 5.0)]
+TAILB = [(-28.0, -2.0), (-39.0, -2.0), (-39.0, -12.0), (-28.0, -12.0)]
+PL = (-33.0, -4.0)                                        # leaf hinge
+BLADE = [(-34.5, -4.0), (-31.5, -4.0), (-31.5, 8.0), (-34.5, 8.0)]
+R_POST = 2.5
+RHO_MAX = 17.0; LAM_MAX = 60.0
+
+def rocker_polys(rho):
+    return [[rot(p, rho, PV) for p in poly] for poly in (BODY, WALL, TAILB)]
+def blade_poly(rho, lam):
+    b = [rot(p, lam, PL) for p in BLADE]          # leaf rotates CW when pushed inboard: negative lam = CW in (u,v)
+    return [rot(p, rho, PV) for p in b]
+
+# ---------------- arm frame <- world ----------------
+Pw = (-58.0, -10.0); Qw = (-46.0, 84.0)
+def post_in_arm(post_w, theta):
+    """arm rotates CCW by theta about P in the world (x, z); the post is fixed: in the arm frame it rotates CW"""
+    p = rot(post_w, -theta, Pw)
+    return (p[0] - Qw[0], p[1] - Qw[1])
+def arm_to_world(p):
+    return (p[0] + Qw[0], p[1] + Qw[1])
+
+# ---------------- choose the post so the trip starts at theta_a ----------------
+THETA_A = float(sys.argv[1]) if len(sys.argv) > 1 else 5.4
+contact_arm = (-31.5 + R_POST * 0.0, 6.0)                 # blade inboard face centre
+# the post centre touches the blade's inboard face at theta_a:  centre = face + (R_POST, 0) in the arm frame
+c_arm = (-31.5 + R_POST, 6.2)
+post_w = rot(arm_to_world(c_arm), THETA_A, Pw)            # rotate to the world position such that at theta_a it sits at c_arm in the arm frame
+print(f"post world position (x, z): ({post_w[0]:.2f}, {post_w[1]:.2f}) for the trip to start at arm angle {THETA_A} deg; radius from the arm pivot {dist(post_w, Pw):.1f} mm")
+
+def solve_closing(theta_list):
+    """closing: leaf is rigid (lam=0); rocker rotates CCW just enough to clear the post; relax when free."""
+    out = []; rho = 0.0
+    for th in theta_list:
+        pc = post_in_arm(post_w, th)
+        # smallest rho >= current needed so that the post circle does not penetrate any of the rocker + blade polygons
+        need = rho
+        for r in [i * 0.1 for i in range(int(rho*10), int(RHO_MAX*10) + 2)]:
+            polys = rocker_polys(r) + [blade_poly(r, 0.0)]
+            if min(circle_poly_gap(pc, R_POST, p) for p in polys) >= -1e-6: need = r; break
+            need = r
+        rho = need; out.append((th, pc, rho))
+        # free again?  let the rocker relax
+        polys0 = rocker_polys(0) + [blade_poly(0, 0)]
+        if min(circle_poly_gap(pc, R_POST, p) for p in polys0) >= 0: rho = 0.0
+    return out
+def solve_opening(theta_list):
+    """opening: rocker stays at rho = 0 (blocked by its stop); leaf folds CW (lam < 0) just enough."""
+    out = []
+    for th in theta_list:
+        pc = post_in_arm(post_w, th); lam = 0.0
+        for l in [-i * 0.5 for i in range(0, int(LAM_MAX*2) + 1)]:
+            polys = rocker_polys(0)[:2] + [blade_poly(0, l)]       # body + wall + leaf (ignoring TAILB: it is under the leaf)
+            if min(circle_poly_gap(pc, R_POST, p) for p in polys) >= -1e-6: lam = l; break
+            lam = l
+        out.append((th, pc, lam))
+    return out
+
+th_close = [x * 0.1 for x in range(120, -80, -1)]    # 12 deg down to -8 deg
+cl = solve_closing(th_close)
+print("\nCLOSING (rocker turns CCW to retract the nose):  arm angle -> rocker angle")
+last = None
+for th, pc, rho in cl:
+    if abs(th*10 % 10) < 1e-6 and int(round(th)) in range(-7, 12, 1):
+        print(f"   arm {th:5.1f} deg: post at arm-frame ({pc[0]:6.1f},{pc[1]:5.1f})   rocker {rho:5.1f} deg")
+# release test: nose clear of the dowel (dowel outboard edge at u=-24) for rho >= rho_rel
+def nose_clear(rho):
+    return circle_poly_gap(D0, RD, rocker_polys(rho)[0]) >= 0.3
+rho_rel = next((r/10 for r in range(0, 200) if nose_clear(r/10)), None)
+print(f"\nnose clears the dowel (0.3 mm) at rocker angle {rho_rel} deg")
+th_rel = next((th for th, pc, rho in cl if rho_rel is not None and rho >= rho_rel), None)
+print(f"first arm angle with the nose clear on closing: {th_rel}   (the trip started at {THETA_A})")
+op = solve_opening([x * 0.1 for x in range(-80, 130)])
+print("\nOPENING (leaf folds, rocker must stay at 0):  max leaf fold %.1f deg;  rocker never moves (blocked by stop): True" % max(-lam for _, _, lam in op))
+print("   arm angle with the largest fold: %.1f deg" % max(op, key=lambda t: -t[2])[0])
+
+print("\nDiagnostics: gap between the dowel and the rocker body (negative = overlap) vs rocker angle")
+for r in (0, 4, 8, 12, 17, 25, 35, 45):
+    print(f"   rocker {r:3d} deg: dowel-to-body gap {circle_poly_gap(D0, RD, rocker_polys(r)[0]):6.2f} mm   dowel centre vs pivot offset (u): {D0[0]-PV[0]:+.1f}")

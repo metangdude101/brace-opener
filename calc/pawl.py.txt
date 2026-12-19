@@ -1,0 +1,23 @@
+"""Pawl + trip post geometry in the FINGER-LOCAL / ARM frame at Q.  u = inboard, v = up (same as calc/finger_layout.py).  Left side shown; the right side is the mirror image in x only.
+Hooked finger: phi = 0.  Flipping = phi counter-clockwise (positive).  The latch dowel sits on the finger lobes at radius RL, angle 180+ (outboard, level with Q), so the
+flip moves it DOWN.  The pawl nose supports it from below.
+Everything here is 2D and approximate; calc/pawl.py prints the numbers used by cad/latch.scad.   Run: python3 -I calc/pawl.py
+"""
+import math
+def rot(p, a): c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); return (p[0]*c - p[1]*s, p[0]*s + p[1]*c)
+def add(a, b): return (a[0]+b[0], a[1]+b[1])
+def sub(a, b): return (a[0]-b[0], a[1]-b[1])
+def dist(a, b): return math.hypot(a[0]-b[0], a[1]-b[1])
+RL = 24.0                      # latch dowel radius from Q
+DOWEL = (-RL, 0.0)             # latch dowel (Ø4) in finger-local coordinates at phi = 0
+# pawl: pivot pin PV on the arm horn, nose N touches the dowel from below, tail T reaches toward the trip post.
+PV = (-30.0, -14.0)            # pawl pivot (arm frame, u,v)
+NOSE = (-24.0, -2.2)           # nose contact point with the dowel surface (dowel centre + (0,-2) below)
+d_n = dist(PV, NOSE)           # nose arm length from the pivot
+# load check: the dowel pushes DOWN on the nose with force F; the nose is at (NOSE) and the pivot at PV.  The pawl wants to rotate about PV.
+# The reaction line is vertical through the nose; the lever arm about PV is the horizontal offset:
+F_DOWEL = 30.0                 # N (from calc/latch.py: 30-33 N at 25 mm radius)
+off = NOSE[0] - PV[0]          # horizontal distance of the nose from the pivot (+: nose is inboard of the pivot)
+print(f"pawl pivot {PV}, nose {NOSE}: nose is {off:+.1f} mm inboard of the pivot (the dowel's downward load turns the pawl {'clockwise (nose rotates down and outward: RELEASES)' if off>0 else 'counter-clockwise (nose rotates up and inboard: pushes into the dowel, SELF-LOCKS)'}  torque {F_DOWEL*abs(off):.0f} N*mm)")
+for off_try in (-8, -4, 0, 4):
+    PVt = (NOSE[0] - off_try, PV[1]); print(f"  with the pivot {off_try:+d} mm: torque {F_DOWEL*abs(off_try):.0f} N*mm, {'self-locking' if off_try<0 else 'not self-locking'}")

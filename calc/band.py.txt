@@ -1,0 +1,32 @@
+"""Rubber-band flip spring: where to put peg A (on the finger rear cheek lobe) and peg B (on the arm's rear bracket), LEFT side, local frame (u inboard, v up, origin Q).
+The finger flips counter-clockwise (positive phi).  Band force F = k*(L - L0) toward B, never negative.
+Constraints: A within 14 mm of Q (it sits on a lobe of the rear cheek); B on the rear bracket: u in [-36,-12], v in [-32,-25] (below the block top, outboard of the spine);
+the straight band must stay at least 7 mm from Q (the pin head is r = 5 plus the band), and must clear the rear cheek's lower edge.
+Run: python3 -I calc/band.py"""
+import math, itertools
+def rot(p, a): c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); return (p[0]*c - p[1]*s, p[0]*s + p[1]*c)
+def cross(a, b): return a[0]*b[1] - a[1]*b[0]
+def seg_dist(p, a, b):
+    abx, aby = b[0]-a[0], b[1]-a[1]; t = max(0.0, min(1.0, ((p[0]-a[0])*abx + (p[1]-a[1])*aby)/(abx*abx+aby*aby)))
+    return math.hypot(p[0]-a[0]-t*abx, p[1]-a[1]-t*aby)
+L0, K = 25.0, 0.30          # band: rest length 25 mm, 0.30 N/mm per band (a guess)
+FLIP = 33.0
+def torque(A, B, phi, nb=1):
+    a = rot(A, phi); d = (B[0]-a[0], B[1]-a[1]); L = math.hypot(*d)
+    F = nb*K*max(0.0, L - L0); return cross(a, (d[0]/L*F, d[1]/L*F)), L, F
+best = []
+for ar in (10, 12, 14):
+    for aa in range(60, 181, 15):                   # angle of A from +u axis, degrees
+        A = (ar*math.cos(math.radians(aa)), ar*math.sin(math.radians(aa)))
+        for bu, bv in itertools.product(range(-36, -11, 4), (-25, -28, -31)):
+            B = (float(bu), float(bv))
+            tq = [torque(A, B, p)[0] for p in range(0, int(FLIP)+1, 3)]
+            if min(tq) <= 0: continue
+            # the band line, over the flip, must keep >= 7 mm from Q
+            if any(seg_dist((0, 0), rot(A, p), B) < 7.0 for p in range(0, int(FLIP)+1, 3)): continue
+            lens = [torque(A, B, p)[1] for p in range(0, int(FLIP)+1, 3)]
+            best.append((tq[0], tq[-1], A, B, lens[0], lens[-1]))
+best.sort(key=lambda t: -(min(t[0], 400) + 2*min(t[1], 150)))
+print(len(best), "feasible; top by (start torque, end torque):")
+for t in best[:8]:
+    print(f"  start {t[0]:5.0f} N*mm  at {FLIP:.0f} deg {t[1]:4.0f} N*mm   A ({t[2][0]:5.1f},{t[2][1]:5.1f})  B ({t[3][0]:.0f},{t[3][1]:.0f})  band length {t[4]:4.1f} -> {t[5]:4.1f} mm")

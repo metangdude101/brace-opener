@@ -1,0 +1,17 @@
+"""Can the hooked roller leave by moving INBOARD (the direction a flip about the arm-top pivot Q takes it)?
+The roller sits OUT mm outboard of the flap tip's end, so it must travel OUT + R_ROLL (+ clearance) inboard before it is clear of the sheet.
+Its stem (3 mm plate) travels with it, in the gap between the two flap tips, next to the OTHER side's stem.
+Run: python3 -I calc/exit_gap.py"""
+import json, math
+D = json.load(open("scans/sections_clean.json")); XC = 65.95
+f = [(x - XC, y) for x, y in D["front_closed"]]; b = [(x - XC, y) for x, y in D["back_closed"]]
+gap0 = f[0][0] - f[-1][0]; gap1 = b[0][0] - b[-1][0]; L = 40.3
+OUT, R, CLR, STEM_T, STEM_CLR = 4.5, 3.0, 0.3, 3.0, 0.5
+need = OUT + R + CLR
+print(f"flap-tip gap from the real sections: {gap0:.1f} mm at the front cut, {gap1:.1f} mm at {L} mm behind it")
+print(f"the roller must move inboard by {need:.1f} mm to get out from under the sheet\n")
+print("   s (mm behind front cut)  tip gap   room between the two stems   room left after one stem moves inboard by the needed distance")
+for s in (0, 6, 12.5, 18, 25):
+    gap = gap0 + (gap1 - gap0) * s / L
+    free = gap - 2 * (STEM_CLR + STEM_T)
+    print(f"   {s:5.1f}                    {gap:5.1f}     {free:5.1f}                         {free - need:+6.1f}  {'(stems collide)' if free - need < 0 else ''}")

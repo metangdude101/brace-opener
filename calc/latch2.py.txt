@@ -1,0 +1,30 @@
+"""Latch spring sizing with a force law F(t) = 20 N * t**n  (n = how sharply the flap force rises near full opening).
+The scale reads ~0 at half open, so F(0.5) is below the scale's resolution: n=2 gives 5 N (would read), n=3 gives 2.5 N, n=4 gives 1.25 N, n=5 gives 0.6 N.
+Run: python3 -I calc/latch2.py"""
+import re, math
+T = open("cad/hook_params.scad").read()
+def vec(k): return [float(x) for x in re.findall(r"-?\d+\.?\d*", re.search(k + r" = \[([^\]]*)\]", T).group(1))]
+def num(k): return float(re.search(k + r" = ([\d.]+)", T).group(1))
+P = {-1: vec("HK_L_P"), 1: vec("HK_R_P")}; K0 = {-1: vec("HK_L_K0"), 1: vec("HK_R_K0")}
+SW = {-1: num("HK_L_SWING"), 1: num("HK_R_SWING")}; Q0 = {-1: (-46.0, 84.0), 1: (46.0, 84.0)}
+def rot(v, d): r = math.radians(d); return (v[0]*math.cos(r) - v[1]*math.sin(r), v[0]*math.sin(r) + v[1]*math.cos(r))
+def about(p, c, d): v = rot((p[0]-c[0], p[1]-c[1]), d); return (c[0]+v[0], c[1]+v[1])
+MU = 0.3
+def tq_per_N(sg, t, fric):
+    rs = -sg; th = t * SW[sg]; p = P[sg]
+    K = about(K0[sg], p, rs*th); Q = about(Q0[sg], p, rs*th)
+    N = rot((0.0, 1.0), -sg*90*t); U = rot((-sg*1.0, 0.0), -sg*90*t)
+    Fx = -N[0] - fric*U[0]; Fz = -N[1] - fric*U[1]
+    r = (K[0]-Q[0], K[1]-Q[1]); return (r[0]*Fz - r[1]*Fx) * (1 if sg < 0 else -1)
+R_PAWL = 25.0
+print("n | F(0.5)  | LEFT: flap hold torque at t=0.4/0.3/0.2/0.1 (N*mm) | RIGHT: same | pawl load on the opening stroke, spring 150 (N @ 25 mm), L / R")
+for n in (1, 2, 3, 4, 5):
+    row = []
+    for sg in (-1, 1):
+        row.append([max(0.0, -20.0 * t**n * tq_per_N(sg, t, +MU)) for t in (0.4, 0.3, 0.2, 0.1)])
+    pl = []
+    for sg in (-1, 1):
+        worst = max(20.0 * t**n * tq_per_N(sg, t, -MU) for t in [i/50 for i in range(51)])
+        pl.append((150 + max(0, worst)) / R_PAWL)
+    f = lambda r: " ".join(f"{v:5.0f}" for v in r)
+    print(f"{n} | {20*0.5**n:4.1f} N | {f(row[0])} | {f(row[1])} | {pl[0]:4.1f} / {pl[1]:4.1f}")

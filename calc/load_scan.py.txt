@@ -1,0 +1,8 @@
+"""Writes /tmp/scan_tris.pkl (triangles of scans/brace-scan1.stl) for register_scan.py and underside.py.
+Run from the project folder: python3 -I calc/load_scan.py   (the pickle is temporary; re-run after a reboot)"""
+import struct, pickle
+d = open("scans/brace-scan1.stl", "rb").read(); n = struct.unpack("<I", d[80:84])[0]
+V = []
+for i in range(n):
+    o = 84 + i * 50 + 12; v = struct.unpack("<9f", d[o:o + 36]); V.append((v[0:3], v[3:6], v[6:9]))
+pickle.dump(V, open("/tmp/scan_tris.pkl", "wb")); print(n, "triangles")

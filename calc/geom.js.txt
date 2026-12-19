@@ -1,0 +1,83 @@
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const smooth = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+const add = (a, b) => [a[0] + b[0], a[1] + b[1]], sub = (a, b) => [a[0] - b[0], a[1] - b[1]], mul = (a, k) => [a[0] * k, a[1] * k];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1];
+const rotv = ([x, y], deg) => { const r = deg * Math.PI / 180, c = Math.cos(r), s = Math.sin(r); return [x * c - y * s, x * s + y * c]; };
+const rotAbout = (p, c, deg) => add(rotv(sub(p, c), deg), c);
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const angOf = v => Math.atan2(v[1], v[0]) * 180 / Math.PI;
+function _el(tag, attrs, text, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined && text !== null) e.textContent = text;
+  parent.appendChild(e); return e;
+}
+
+/* ===== Geometry (mm). x across (0 = shell centreline), y up (0 = sole). Hooks act at your "Front" section. ===== */
+const PIV = { L: [-58, -10], R: [58, -10] };
+const MEAS = {
+  back:  { wall: 38,   L: { c: [-6, 77],    p: [-21.5, 86], o: [-39.5, 89] }, R: { c: [-3, 77],  p: [17.5, 90], o: [39.5, 92] } },
+  front: { wall: 41.5, L: { c: [-13.5, 59], p: [-21.5, 60], o: [-36, 66] },   R: { c: [0.5, 59], p: [17.5, 67], o: [36, 72] } },
+};
+const WALL = 41.5, FLAP_T = 1.2, PIN_R = 2.5, PIN_OFF = FLAP_T / 2 + PIN_R + 0.3, DRAW_T = 2;
+const FLIP = 45, REL = 0.4, PARK = -6, FORCE_N = 20, HANDLE_M = 0.2, RATIO = 2;
+
+function makeSide(key) {
+  const sg = key === 'L' ? -1 : 1, rs = -sg, M = MEAS.front[key], P = PIV[key];
+  const a0 = angOf(sub(M.c, P)), a1 = angOf(sub(M.o, P)), r0 = dist(M.c, P), r1 = dist(M.o, P);
+  const E = t => { const a = lerp(a0, a1, t) * Math.PI / 180, r = lerp(r0, r1, t); return add(P, [r * Math.cos(a), r * Math.sin(a)]); };
+  const U = t => rotv([-sg, 0], -sg * 90 * t);         // along the edge, pointing to its tip
+  const N = t => rotv([0, 1], -sg * 90 * t);           // outward normal of the flap
+  const at = (t, du, dn) => add(add(E(t), mul(U(t), du)), mul(N(t), dn));
+  const toF = (p, t) => { const d = sub(p, E(t)); return [dot(d, U(t)), dot(d, N(t))]; };
+  const K0 = at(0, -4, -PIN_OFF), Q0 = [sg * 46, 84];
+  const Kh = th => rotAbout(K0, P, rs * th), Qh = th => rotAbout(Q0, P, rs * th);
+  const Kf = (th, f) => rotAbout(Kh(th), Qh(th), rs * f);
+  // arm angle that keeps the hooked pin at (-4, -PIN_OFF) in the edge frame, for each flap opening t
+  const tab = [];
+  for (let i = 0; i <= 50; i++) {
+    const t = i / 50; let best = { e: 1e9, th: 0 };
+    for (let th = -2; th <= 35; th += 0.02) { const [du, dn] = toF(Kh(th), t); const e = Math.hypot(du + 4, dn + PIN_OFF); if (e < best.e) best = { e, th }; }
+    tab.push({ t, th: best.th, e: best.e });
+  }
+  const tOf = th => { if (th <= tab[0].th) return 0; for (let i = 1; i < tab.length; i++) if (th <= tab[i].th) return lerp(tab[i - 1].t, tab[i].t, (th - tab[i - 1].th) / (tab[i].th - tab[i - 1].th)); return 1; };
+  const thOf = t => tab[Math.round(clamp(t) * 50)].th;
+  const full = thOf(1), rel = thOf(REL);
+  return { key, sg, rs, P, E, U, N, at, toF, K0, Q0, Kh, Qh, Kf, tab, tOf, thOf, full, rel, maxMiss: Math.max(...tab.map(r => r.e)) };
+}
+const SIDE = { L: makeSide('L'), R: makeSide('R') };
+
+function flapPath(S, t, X, Y) {
+  const Ep = S.E(t), u = S.U(t), Wb = [S.sg * WALL, 15], d = dist(Wb, Ep);
+  const p1 = [Wb[0], Wb[1] + 0.55 * d], p2 = sub(Ep, mul(u, 0.35 * d));
+  const f = p => `${X(p[0])},${Y(p[1])}`;
+  return `M${f(Ep)} C${f(p2)} ${f(p1)} ${f(Wb)}`;
+}
+function flapPoly(S, t, n = 30) {
+  const Ep = S.E(t), u = S.U(t), Wb = [S.sg * WALL, 15], d = dist(Wb, Ep);
+  const p1 = [Wb[0], Wb[1] + 0.55 * d], p2 = sub(Ep, mul(u, 0.35 * d)), o = [];
+  for (let i = 0; i <= n; i++) { const s = i / n, a = (1 - s) ** 3, b = 3 * (1 - s) ** 2 * s, c = 3 * (1 - s) * s * s, e = s ** 3;
+    o.push([a * Ep[0] + b * p2[0] + c * p1[0] + e * Wb[0], a * Ep[1] + b * p2[1] + c * p1[1] + e * Wb[1]]); }
+  return o;
+}
+const segD = (p, a, b) => { const ab = sub(b, a), t = clamp(dot(sub(p, a), ab) / dot(ab, ab)); return dist(p, add(a, mul(ab, t))); };
+const polyD = (p, pl) => { let m = 1e9; for (let i = 0; i < pl.length - 1; i++) m = Math.min(m, segD(p, pl[i], pl[i + 1])); return m; };
+
+/* ===== per-side state from (arm fraction a, flip fraction f, tray engaged) ===== */
+function sideState(S, a, f, engaged) {
+  const th = a >= 0 ? a * S.full : -a * PARK; // negative a = toward park
+  const fd = f * FLIP;
+  const K = S.Kf(th, fd), Q = S.Qh(th);
+  let t = 0;
+  if (engaged) t = S.tOf(th) * (1 - smooth((f - 0.25) / 0.35));
+  return { th, fd, K, Q, t };
+}
+// cam follower: point on the finger's tail, 16 mm behind the finger pivot
+function follower(S, th, fd) {
+  const Q = S.Qh(th), K = S.Kf(th, fd);
+  return add(Q, mul(sub(Q, K), 16 / dist(Q, K)));
+}
+
+
+module.exports={SIDE,PIV,WALL,FLAP_T,PIN_R,PIN_OFF,FLIP,REL,PARK,flapPoly,polyD,follower,sideState,add,sub,mul,dot,rotv,rotAbout,dist,angOf,lerp,clamp,smooth};

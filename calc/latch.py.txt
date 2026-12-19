@@ -1,0 +1,34 @@
+"""Spring-flip finger: can a spring flip it while the flap is still pressing on the roller, and what does the pawl have to hold?
+Uses calc/finger_torque.py's geometry.  ASSUMPTION (not measured): flap force on the roller grows linearly with opening, F(t) = F_FULL * t.
+Run: python3 -I calc/latch.py"""
+import re, math
+T = open("cad/hook_params.scad").read()
+def vec(k): return [float(x) for x in re.findall(r"-?\d+\.?\d*", re.search(k + r" = \[([^\]]*)\]", T).group(1))]
+def num(k): return float(re.search(k + r" = ([\d.]+)", T).group(1))
+P = {-1: vec("HK_L_P"), 1: vec("HK_R_P")}; K0 = {-1: vec("HK_L_K0"), 1: vec("HK_R_K0")}
+SW = {-1: num("HK_L_SWING"), 1: num("HK_R_SWING")}; Q0 = {-1: (-46.0, 84.0), 1: (46.0, 84.0)}
+def rot(v, d): r = math.radians(d); return (v[0]*math.cos(r) - v[1]*math.sin(r), v[0]*math.sin(r) + v[1]*math.cos(r))
+def about(p, c, d): v = rot((p[0]-c[0], p[1]-c[1]), d); return (c[0]+v[0], c[1]+v[1])
+MU = 0.3
+def flip_torque_per_N(sg, t, fric):
+    """torque about the finger pivot Q per newton of flap force, positive = toward the FLIPPED position. fric = +MU when the roller slides toward the tip."""
+    rs = -sg; th = t * SW[sg]; p = P[sg]
+    K = about(K0[sg], p, rs*th); Q = about(Q0[sg], p, rs*th)
+    N = rot((0.0, 1.0), -sg*90*t); U = rot((-sg*1.0, 0.0), -sg*90*t)
+    Fx = -N[0] - fric*U[0]; Fz = -N[1] - fric*U[1]
+    r = (K[0]-Q[0], K[1]-Q[1]); tq = r[0]*Fz - r[1]*Fx
+    return tq * (1 if sg < 0 else -1)
+
+R_PAWL = 25.0
+for F_FULL in (20.0, 10.0):
+    print(f"\n===== flap force at full opening = {F_FULL:.0f} N (user measured 20 N at the farthest point they tried), force assumed linear in opening =====")
+    for sg, name in ((-1, "LEFT"), (1, "RIGHT")):
+        print(f"{name}: net torque toward FLIPPED (N*mm) = spring + flap, on the CLOSING stroke (roller slides toward the tip, friction mu 0.3), for three springs")
+        print("   open t   flap force   flap torque   | spring 120   spring 250   spring 400   (negative = the flap still holds the finger down)")
+        for t in (0.1, 0.2, 0.3, 0.4, 0.5):
+            F = F_FULL * t; ft = F * flip_torque_per_N(sg, t, +MU)
+            print(f"   {t:5.2f}   {F:6.1f} N   {ft:+9.0f}     | {120+ft:+9.0f}   {250+ft:+9.0f}   {400+ft:+9.0f}")
+        # pawl load on the OPENING stroke: spring + flap toward flipped (no friction sign flip: roller slides away from the tip, friction -MU)
+        worst = max(F_FULL * t * flip_torque_per_N(sg, t, -MU) for t in [i/20 for i in range(21)])
+        print(f"   pawl must hold on the OPENING stroke: spring torque + {max(0, worst):.0f} N*mm of flap torque toward flipped (worst over the stroke)"
+              f" -> with spring 250: {(250+max(0,worst))/R_PAWL:.1f} N at the pawl (radius {R_PAWL:.0f} mm)")

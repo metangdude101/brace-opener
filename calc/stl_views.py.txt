@@ -1,0 +1,52 @@
+"""Solid orthographic views of STL files (painter's algorithm), written to an HTML page.
+Usage: python3 -I calc/stl_views.py out.html [--sections] file1.stl file2.stl ...
+--sections overlays the real front (Y=0) and back (Y=-40.3) cross-sections from scans/sections_clean.json in the front view (x'=x-65.95, z=y)."""
+import sys, struct, re, json, math
+def load(p):
+    d = open(p, "rb").read()
+    if d[:5] == b"solid" and b"facet" in d[:300]:
+        v = [tuple(map(float, m)) for m in re.findall(rb"vertex\s+(\S+)\s+(\S+)\s+(\S+)", d)]
+        return [v[i:i + 3] for i in range(0, len(v), 3)]
+    n = struct.unpack("<I", d[80:84])[0]; T = []
+    for i in range(n):
+        o = 84 + i * 50 + 12; v = struct.unpack("<9f", d[o:o + 36]); T.append([v[0:3], v[3:6], v[6:9]])
+    return T
+args = sys.argv[1:]; out = args.pop(0); sec = "--sections" in args; files = [a for a in args if a != "--sections"]
+cols = [(138, 164, 200), (232, 163, 61), (107, 158, 120), (192, 57, 43), (155, 89, 182), (90, 90, 90)]
+sets = [(f, load(f)) for f in files]
+allp = [p for _, T in sets for t in T for p in t]
+mn = [min(p[a] for p in allp) for a in range(3)]; mx = [max(p[a] for p in allp) for a in range(3)]
+# view: (horizontal axis, vertical axis, depth axis, depth sign so larger = nearer)
+views = {"top (X right, Y up)": (0, 1, 2, 1), "front (X right, Z up), looking toward -Y": (0, 2, 1, -1), "side (Y right, Z up)": (1, 2, 0, 1)}
+if sec:
+    D = json.load(open("scans/sections_clean.json"))
+    sects = {0.0: [(x - 65.95, y) for x, y in D["front_closed"]], -40.3: [(x - 65.95, y) for x, y in D["back_closed"]]}
+    for pts in sects.values():
+        mn[0] = min(mn[0], min(p[0] for p in pts)); mx[0] = max(mx[0], max(p[0] for p in pts)); mn[2] = min(mn[2], min(p[1] for p in pts)); mx[2] = max(mx[2], max(p[1] for p in pts))
+html = '<body style="margin:8px;font:12px sans-serif;background:#fff">'
+for title, (a, b, c, sgn) in views.items():
+    s = min(1000 / (mx[a] - mn[a] + 20), 560 / (mx[b] - mn[b] + 20), 6.0)
+    W = (mx[a] - mn[a] + 20) * s; H = (mx[b] - mn[b] + 20) * s
+    html += f"<div>{title}   x {mn[0]:.0f}..{mx[0]:.0f}  y {mn[1]:.0f}..{mx[1]:.0f}  z {mn[2]:.0f}..{mx[2]:.0f}</div><svg width='{W:.0f}' height='{H:.0f}' style='border:1px solid #ccc;margin-bottom:6px'>"
+    gx = lambda v: (v - mn[a] + 10) * s; gy = lambda v: (mx[b] - v + 10) * s
+    for g in range(int(mn[a] // 10) * 10, int(mx[a]) + 10, 10):
+        html += f"<line x1='{gx(g):.0f}' y1='0' x2='{gx(g):.0f}' y2='{H:.0f}' stroke='#f0f0f0'/>" + (f"<text x='{gx(g)+2:.0f}' y='10' fill='#aaa'>{g}</text>" if g % 50 == 0 else "")
+    for g in range(int(mn[b] // 10) * 10, int(mx[b]) + 10, 10):
+        html += f"<line x1='0' y1='{gy(g):.0f}' x2='{W:.0f}' y2='{gy(g):.0f}' stroke='#f0f0f0'/>" + (f"<text x='2' y='{gy(g)-2:.0f}' fill='#aaa'>{g}</text>" if g % 50 == 0 else "")
+    for k, (f, T) in enumerate(sets):
+        T2 = sorted(T, key=lambda t: sgn * (t[0][c] + t[1][c] + t[2][c]))
+        r, g_, b_ = cols[k % 6]
+        for t in T2:
+            u = [t[1][i] - t[0][i] for i in range(3)]; v = [t[2][i] - t[0][i] for i in range(3)]
+            n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; L = math.sqrt(sum(q * q for q in n)) or 1
+            sh = 0.55 + 0.45 * abs(n[c]) / L
+            col = f"rgb({int(r*sh)},{int(g_*sh)},{int(b_*sh)})"
+            html += "<path d='M%.1f,%.1f L%.1f,%.1f L%.1f,%.1f Z' fill='%s' stroke='%s' stroke-width='0.4'/>" % (gx(t[0][a]), gy(t[0][b]), gx(t[1][a]), gy(t[1][b]), gx(t[2][a]), gy(t[2][b]), col, col)
+    if sec and c == 1:
+        for yy, pts in sects.items():
+            d = "M" + " L".join("%.1f,%.1f" % (gx(x), gy(z)) for x, z in pts)
+            html += f"<path d='{d}' fill='none' stroke='#c0392b' stroke-width='1.6' stroke-dasharray='{'' if yy == 0 else '5 3'}'/>"
+        html += f"<text x='8' y='{H-8:.0f}' fill='#c0392b'>red solid = front section (Y=0), red dashed = back section (Y=-40.3)</text>"
+    html += "</svg>"
+open(out, "w").write(html + "</body>")
+print("wrote", out)

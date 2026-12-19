@@ -1,0 +1,30 @@
+const g=require('./geom.js');
+const {SIDE,add,sub,mul,dot,dist,rotAbout,lerp,clamp,flapPoly,polyD,PIN_R,FLAP_T}=g;
+const TAIL=+(process.argv[2]||12), DTH=+(process.argv[3]||8), FLIP=+(process.argv[4]||40), PARK=-6;
+const ease=u=>1-(1-u)**2; // flip faster at first
+for (const k of ['L','R']) {
+  const S=SIDE[k];
+  const fol=(th,f)=>{const Q=S.Qh(th),K=S.Kf(th,f);return add(Q,mul(sub(Q,K),TAIL/dist(Q,K)))};
+  const rel=S.rel, th2=rel-DTH;
+  // flip branch: th from rel to th2, flip 0->FLIP with ease
+  const br=[];for(let i=0;i<=40;i++){const u=i/40;br.push({th:lerp(rel,th2,u),f:FLIP*ease(u)})}
+  // pressure angle: angle between groove tangent and the follower's motion from arm rotation alone
+  let worst=0, worstAt=0;
+  for(let i=1;i<br.length;i++){
+    const a=fol(br[i-1].th,br[i-1].f), b=fol(br[i].th,br[i].f), tan=sub(b,a);
+    const dth=sub(fol(br[i].th,br[i-1].f),a); // arm-only motion
+    const c=dot(tan,dth)/(Math.hypot(...tan)*Math.hypot(...dth));
+    const pa=Math.acos(clamp(c,-1,1))*180/Math.PI; if(pa>worst){worst=pa;worstAt=br[i].th}
+  }
+  // roller clear of the flap: flip angle when lip is clear (~6 deg) -> th at that point, and flap opening then
+  const fClear=6, uClear=1-Math.sqrt(1-fClear/FLIP), thClear=lerp(rel,th2,uClear);
+  // clearance to foot (closed flap) along branch after clear + park
+  const closed=flapPoly(S,0); let minC=1e9;
+  for(const p of br.filter(p=>p.f>=fClear)) minC=Math.min(minC,polyD(S.Kf(p.th,p.f),closed)-FLAP_T/2-PIN_R);
+  for(let th=th2;th>=PARK;th-=0.25) minC=Math.min(minC,polyD(S.Kf(th,FLIP),closed)-FLAP_T/2-PIN_R);
+  // groove geometry: Y-junction angle at J, separation between branch end/park path and the arc
+  const arcPt=th=>fol(th,0);
+  let minSep=1e9;for(let th=th2;th>=PARK;th-=0.25){const p=fol(th,FLIP);for(let t=PARK;t<=S.full;t+=0.25)minSep=Math.min(minSep,dist(p,arcPt(t)))}
+  const J=fol(rel,0);
+  console.log(`${k}: tail ${TAIL}mm, flip over ${DTH}° of arm, flip ${FLIP}°  | worst pressure angle ${worst.toFixed(0)}° | roller clear at arm ${thClear.toFixed(1)}° = flap ${(S.tOf(thClear)*100).toFixed(0)}% open | min clearance to foot ${minC.toFixed(1)} mm | park path vs arc separation ${minSep.toFixed(1)} mm | follower travel ${dist(fol(0,0),fol(S.full,0)).toFixed(1)} mm`);
+}

@@ -1,0 +1,55 @@
+// For each side: where can the finger pivot Q sit (relative to the hooked roller K at the release opening t) so that, when the finger flips about Q,
+//   (1) the roller never has to push the flap sheet (clearance >= -0.4 mm; the model's own tolerance is about 0.4),
+//   (2) the roller never enters the foot (foot surface assumed SOCK mm inside the scanned outer surface), at any point in the flip,
+//   (3) the closing flap (t -> 0) never meets the roller at its final flipped position.
+// Both flip directions are tried, flip up to 100 deg.
+const g = require('./geom.js'); const fs = require('fs');
+const { SIDE, flapPoly, polyD, FLAP_T, PIN_R, rotAbout } = g;
+const D = JSON.parse(fs.readFileSync('../scans/sections_clean.json')); const XC = 65.95;
+const prof = D.front_closed.map(([x, y]) => [x - XC, y]); const polyClosed = prof.concat([prof[0]]);
+function inside(p, poly) { let c = false; for (let i = 0; i < poly.length - 1; i++) { const a = poly[i], b = poly[i + 1]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < a[0] + (p[1] - a[1]) * (b[0] - a[0]) / (b[1] - a[1])) c = !c; } return c; }
+function sdist(p) { let m = 1e9; for (let i = 0; i < polyClosed.length - 1; i++) { const a = polyClosed[i], b = polyClosed[i + 1]; const abx = b[0]-a[0], aby = b[1]-a[1]; const t = Math.max(0, Math.min(1, ((p[0]-a[0])*abx + (p[1]-a[1])*aby)/(abx*abx+aby*aby+1e-12))); m = Math.min(m, Math.hypot(p[0]-a[0]-t*abx, p[1]-a[1]-t*aby)); } return inside(p, polyClosed) ? -m : m; }
+const SOCK = +process.argv[2] || 3, TOL = 0.4;
+function evalQ(S, t, Q, dir, maxF) {
+  const K = S.Kh(S.thOf(t)); const poly = flapPoly(S, t);
+  let minSheet = 1e9, minFoot = 1e9, f = 0, bestF = null;
+  for (f = 0; f <= maxF; f += 1) {
+    const Kf = rotAbout(K, Q, dir * f);
+    minSheet = Math.min(minSheet, polyD(Kf, poly) - FLAP_T / 2 - PIN_R);
+    minFoot = Math.min(minFoot, sdist(Kf) * -1 === 0 ? 0 : (-sdist(Kf) < 0 ? 1e9 : 0)); // placeholder replaced below
+  }
+  return null;
+}
+function search(k, t) {
+  const S = SIDE[k], ib = k === 'L' ? 1 : -1, K = S.Kh(S.thOf(t)), poly = flapPoly(S, t);
+  const results = [];
+  for (let du = -40; du <= 40; du += 4) for (let dv = -10; dv <= 60; dv += 5) {
+    const Q = [K[0] + ib * du, K[1] + dv];
+    if (Math.hypot(du, dv) < 8) continue;
+    for (const dir of [1, -1]) {
+      let ok = true, minSheet = 1e9, minFoot = 1e9, reach = null;
+      for (let f = 0; f <= 100; f += 2) {
+        const Kf = rotAbout(K, Q, dir * f);
+        minSheet = Math.min(minSheet, polyD(Kf, poly) - FLAP_T / 2 - PIN_R);
+        const footGap = (-sdist(Kf)) * -1 + SOCK - PIN_R;           // >0 clear of the foot; sdist negative inside
+        const fg = SOCK - PIN_R + sdist(Kf);                         // sdist is negative inside the shell: gap = SOCK - R - depth
+        minFoot = Math.min(minFoot, fg);
+        // after this angle the roller is final; test the closing flap against it
+        if (minSheet >= -TOL && minFoot >= 0) {
+          let m = 1e9; for (let tt = t; tt >= 0; tt -= 0.03) m = Math.min(m, polyD(Kf, flapPoly(S, tt)) - FLAP_T / 2 - PIN_R);
+          const fgNow = fg;
+          if (m >= 1.0 && fgNow >= 3.0 && reach === null) reach = f;       // roller is out of the flap's way and 3 mm clear of the foot at this flip angle
+        }
+        if (minSheet < -TOL || minFoot < -0.0001) { ok = false; break; }
+      }
+      if (ok || reach !== null) { if (reach !== null) results.push({ du, dv, dir, reach, minSheet, minFoot }); }
+    }
+  }
+  results.sort((a, b) => a.reach - b.reach);
+  return results.slice(0, 4);
+}
+console.log(`foot surface starts ${SOCK} mm inside the scanned outer surface; sheet tolerance ${TOL} mm`);
+for (const k of ['L', 'R']) for (const t of [0.3, 0.4, 0.5]) {
+  const r = search(k, t);
+  console.log(`${k} release t=${t}: ${r.length ? r.map(x => `Q=(${x.du}in,${x.dv}up) dir ${x.dir > 0 ? 'ccw' : 'cw'} flip ${x.reach}deg (sheet ${x.minSheet.toFixed(1)}, foot ${x.minFoot.toFixed(1)})`).join('  |  ') : 'NO pivot position works'}`);
+}

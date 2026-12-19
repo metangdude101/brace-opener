@@ -1,0 +1,44 @@
+"""Sear latch layout search WITH the whole motion checked.  LEFT side, arm frame (u inboard, v up, origin = finger pivot Q).
+Rocker = nose block (holds the dowel from below) + slim leg + pivot disc.  Release = rocker CCW about PV (nose slides OUTBOARD, away from the dowel's flip path).
+Checks:  (a) for every rocker angle from 0 up to the clearing angle the nose never digs into the dowel by more than DIG mm,
+         (b) after clearing, the dowel can swing through phi = 0..FLIP deg with >= SWEEP_MIN mm gap to the rocker,
+         (c) the rocker is not touching the dowel's path on its way to the hold position when the finger is reset (dowel arriving from below-inboard).
+Run: python3 -I calc/latch_path.py"""
+import math, itertools, sys
+sys.path.insert(0, "calc")
+from latch_tadpole import rot, hull, seg_d, inside, gap
+RD = 3.0; DIG = 0.2; SWEEP_MIN = 0.5; FLIP = 55
+def build(D0, nw, nt, e, Lv, lw, rd=4.5):
+    top = D0[1] - RD
+    nose = [(D0[0] - nw/2, top), (D0[0] + nw/2, top), (D0[0] + nw/2, top - nt), (D0[0] - nw/2, top - nt)]
+    PV = (D0[0] - e, top - nt - Lv)
+    leg = [(PV[0] - lw/2, PV[1]), (PV[0] + lw/2, PV[1]), (PV[0] + lw/2, top - nt), (PV[0] - lw/2, top - nt)]
+    disc = [(PV[0] + rd*math.cos(2*math.pi*i/16), PV[1] + rd*math.sin(2*math.pi*i/16)) for i in range(16)]
+    return [nose, leg, disc], PV
+def g_all(c, r, parts, PV, rho):
+    return min(gap(c, r, [rot(p, rho, PV) for p in poly]) for poly in parts)
+def evaluate(D0, nw, nt, e, Lv, lw):
+    parts, PV = build(D0, nw, nt, e, Lv, lw)
+    if g_all(D0, RD, parts, PV, 0.0) < -0.05: return None
+    rho_c = None
+    for k in range(1, 400):
+        r = k/10
+        gp = g_all(D0, RD, parts, PV, r)
+        if gp < -DIG: return None                       # the nose digs into the dowel on the way
+        if gp >= 0.5: rho_c = r; break
+    if rho_c is None: return None
+    worst = 1e9
+    for ph in range(2, FLIP + 1, 1):
+        worst = min(worst, g_all(rot(D0, ph), RD, parts, PV, rho_c + 3.0))
+    return rho_c, worst, PV
+if __name__ == "__main__":
+    res = []
+    for R, ang in itertools.product((20.0, 24.0), (-25, -10, 5, 20)):
+        D0 = (-R*math.cos(math.radians(ang)), R*math.sin(math.radians(ang)))
+        for nw, nt, e, Lv, lw in itertools.product((5.0, 6.0, 7.0), (3.0,), (-1.0, 0.0, 1.5, 3.0), (10.0, 13.0, 16.0), (3.5, 5.0)):
+            r = evaluate(D0, nw, nt, e, Lv, lw)
+            if r and r[1] >= SWEEP_MIN: res.append((r[1], r[0], R, ang, nw, e, Lv, lw, r[2]))
+    res.sort(key=lambda t: (-min(t[0], 4.0), t[1]))
+    print(len(res), "layouts pass all checks")
+    for t in res[:12]:
+        print(f"  sweep gap {t[0]:4.1f}  release turn {t[1]:4.1f} deg  dowel R {t[2]:.0f} at {t[3]:+d} deg (D0 {-t[2]*math.cos(math.radians(t[3])):.1f},{t[2]*math.sin(math.radians(t[3])):.1f})  nose {t[4]}  offset e {t[5]}  leg {t[6]} x {t[7]}  pivot {tuple(round(x,1) for x in t[8])}")

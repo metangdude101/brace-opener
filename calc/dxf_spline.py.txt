@@ -1,0 +1,42 @@
+"""Read a DXF with one SPLINE (Fusion 360 export) and return sampled (x, y) points in mm."""
+import sys
+
+def read_spline(path):
+    L = [l.strip() for l in open(path, errors="ignore").read().split("\n")]
+    pairs = [(L[i], L[i + 1]) for i in range(0, len(L) - 1, 2)]
+    start = [k for k, (c, v) in enumerate(pairs) if c == "0" and v == "SPLINE"][0]
+    deg, knots, ctrl, wts, cur = 3, [], [], [], None
+    for c, v in pairs[start + 1:]:
+        if c == "0": break
+        if c == "71": deg = int(v)
+        elif c == "40": knots.append(float(v))
+        elif c == "41": wts.append(float(v))
+        elif c == "10": cur = [float(v), 0.0]; ctrl.append(cur)
+        elif c == "20" and cur is not None: cur[1] = float(v)
+    return deg, knots, ctrl, wts
+
+def basis(i, p, u, U):
+    if p == 0:
+        return 1.0 if (U[i] <= u < U[i + 1]) or (u == U[-1] and U[i] < U[i + 1] == U[-1]) else 0.0
+    a = 0.0 if U[i + p] == U[i] else (u - U[i]) / (U[i + p] - U[i]) * basis(i, p - 1, u, U)
+    b = 0.0 if U[i + p + 1] == U[i + 1] else (U[i + p + 1] - u) / (U[i + p + 1] - U[i + 1]) * basis(i + 1, p - 1, u, U)
+    return a + b
+
+def sample(path, n=400):
+    deg, U, P, W = read_spline(path)
+    pts = []
+    for k in range(n + 1):
+        u = U[deg] + (U[-deg - 1] - U[deg]) * k / n
+        if k == n: u -= 1e-9
+        x = y = 0.0
+        for i, p in enumerate(P):
+            b = basis(i, deg, u, U); x += b * p[0]; y += b * p[1]
+        pts.append((x, y))
+    return pts
+
+if __name__ == "__main__":
+    pts = sample(sys.argv[1])
+    xs = [p[0] for p in pts]; ys = [p[1] for p in pts]
+    print(f"{len(pts)} pts  x {min(xs):.1f}..{max(xs):.1f} (w {max(xs)-min(xs):.1f})  y {min(ys):.1f}..{max(ys):.1f} (h {max(ys)-min(ys):.1f})")
+    print("closed gap between ends:", ((pts[0][0]-pts[-1][0])**2 + (pts[0][1]-pts[-1][1])**2) ** 0.5)
+    print("start", [round(v, 1) for v in pts[0]], "end", [round(v, 1) for v in pts[-1]])

@@ -1,0 +1,26 @@
+"""Underside height field of the brace from the noisy scan, in the Fusion section frame.
+Frame: x across (section x), y up (0 = base plane used in the Fusion sections), s = distance from the toe end along the foot (mm, + toward heel).
+Registration (from calc/register_scan.py): section frame = scan frame shifted by (dx, dy), front cut at scan z -248.4."""
+import pickle, statistics, math
+DX, DY = 6.5, -70.5
+Z_FRONT = -248.4
+V = pickle.load(open("/tmp/scan_tris.pkl", "rb"))
+pts = [p for t in V for p in t]
+CX, CS = 5.0, 5.0
+cells = {}
+for x, y, z in pts:
+    xs, ys, s = x - DX, y - DY, -(z - Z_FRONT) + 0.0     # s: + toward the heel, 0 at the front cut
+    cells.setdefault((int(xs // CX), int(s // CS)), []).append(ys)
+def low(v):
+    v = sorted(v); return v[int(len(v) * 0.10)]
+H = {k: low(v) for k, v in cells.items() if len(v) >= 10}
+def row(sk):
+    return {cx: H[(cx, sk)] for (cx, k2) in H if k2 == sk}
+if __name__ == "__main__":
+    print("underside y (section frame, mm) at x = 30 / 50 / 70 / 90 / 105,  s = distance behind the front cut (toward heel, -ve = toward toes)")
+    for s in range(-100, 160, 10):
+        r = row(int(s // CS)); vals = []
+        for x in (30, 50, 70, 90, 105):
+            v = [r[c] for c in range(int(x // CX) - 1, int(x // CX) + 2) if c in r]
+            vals.append("%6.1f" % statistics.median(v) if v else "    --")
+        print(f"  s {s:5d}: " + " ".join(vals))

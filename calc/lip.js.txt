@@ -1,0 +1,30 @@
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1]], sub=(a,b)=>[a[0]-b[0],a[1]-b[1]], mul=(a,k)=>[a[0]*k,a[1]*k];
+const len=a=>Math.hypot(a[0],a[1]), ang=a=>Math.atan2(a[1],a[0])*180/Math.PI, dot=(a,b)=>a[0]*b[0]+a[1]*b[1];
+const rot=([x,y],d)=>{const r=d*Math.PI/180;return[x*Math.cos(r)-y*Math.sin(r),x*Math.sin(r)+y*Math.cos(r)]};
+const rotAbout=(p,c,d)=>add(rot(sub(p,c),d),c), lerp=(a,b,t)=>a+(b-a)*t;
+const REL=+(process.argv[2]||0.4), DEPTH=+(process.argv[3]||7);
+const HALF_FLAP=0.6, HALF_LIP=0.75, CLR=0.3, DN=-(HALF_FLAP+HALF_LIP+CLR);
+for (const SIDE of ['L','R']) {
+ const sg=SIDE==='L'?-1:1, rs=-sg;
+ const M={L:{c:[-13.5,59],o:[-36,66]},R:{c:[0.5,59],o:[36,72]}}[SIDE];
+ const P=[sg*58,-10];
+ const a0=ang(sub(M.c,P)), a1=ang(sub(M.o,P)), r0=len(sub(M.c,P)), r1=len(sub(M.o,P));
+ const E=t=>{const a=lerp(a0,a1,t)*Math.PI/180, r=lerp(r0,r1,t);return add(P,[r*Math.cos(a),r*Math.sin(a)])};
+ const U=t=>rot([-sg,0],-sg*90*t), N=t=>rot([0,1],-sg*90*t);
+ const at=(t,du,dn)=>add(add(E(t),mul(U(t),du)),mul(N(t),dn));
+ const toF=(p,t)=>{const d=sub(p,E(t));return[dot(d,U(t)),dot(d,N(t))]};
+ const Q0=[sg*46,84];
+ // arm angle th such that the lip (rigid with arm) sits in place at flap opening t: lip ref point du=-3
+ const ref0=at(0,-3,DN);
+ const thFor=t=>{let b={e:1e9};for(let th=-2;th<=35;th+=0.02){const [du,dn]=toF(rotAbout(ref0,P,rs*th),t);const e=Math.hypot(du+3,dn-DN);if(e<b.e)b={e,th}}return b};
+ const rel=thFor(REL); const Q=rotAbout(Q0,P,rs*rel.th);
+ const lip0=[];for(let du=1;du>=-DEPTH;du-=0.5)lip0.push(rotAbout(at(0,du,DN),P,rs*rel.th));
+ let maxPush=0, clearAt=null;
+ for(let f=0;f<=60;f+=0.5){
+   let push=0, under=false;
+   for(const p of lip0){const [du,dn]=toF(rotAbout(p,Q,rs*f),REL); if(du<0){ const i=dn+HALF_LIP+HALF_FLAP; if(i>push)push=i; if(dn<HALF_FLAP+HALF_LIP) under=true; }}
+   maxPush=Math.max(maxPush,push);
+   if(!under&&clearAt===null)clearAt=f;
+ }
+ console.log(`${SIDE}: release at ${REL*100}% open, lip ${DEPTH} mm deep: flap gets lifted at most ${maxPush.toFixed(1)} mm while the lip rolls off; fully clear at ${clearAt}° finger flip`);
+}

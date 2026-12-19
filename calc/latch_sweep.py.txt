@@ -1,0 +1,55 @@
+"""Does the dowel swing past the rocker after the nose lets go?  LEFT side, arm frame (u inboard, v up, origin = finger pivot Q), 2D.
+Dowel D(phi) = rot(D0, +phi) about the origin (flip = counter-clockwise: the dowel moves DOWN).  Rocker turned CCW by rho about PV.
+Run: python3 -I calc/latch_sweep.py"""
+import math
+def rot(p, a, c=(0.0, 0.0)):
+    r = math.radians(a); x, y = p[0]-c[0], p[1]-c[1]
+    return (c[0] + x*math.cos(r) - y*math.sin(r), c[1] + x*math.sin(r) + y*math.cos(r))
+def seg_d(p, a, b):
+    abx, aby = b[0]-a[0], b[1]-a[1]; L2 = abx*abx + aby*aby
+    t = 0.0 if L2 == 0 else max(0.0, min(1.0, ((p[0]-a[0])*abx + (p[1]-a[1])*aby)/L2))
+    return math.hypot(p[0]-a[0]-t*abx, p[1]-a[1]-t*aby)
+def inside(p, poly):
+    c = False
+    for i in range(len(poly)):
+        a, b = poly[i], poly[(i+1) % len(poly)]
+        if (a[1] > p[1]) != (b[1] > p[1]) and p[0] < a[0] + (p[1]-a[1])*(b[0]-a[0])/(b[1]-a[1]): c = not c
+    return c
+def gap(c, r, poly):
+    d = min(seg_d(c, poly[i], poly[(i+1) % len(poly)]) for i in range(len(poly)))
+    return -(d + r) if inside(c, poly) else d - r
+
+RD = 3.0                         # dowel radius (6 mm boss)
+D0 = (-22.0, 0.0)
+def dowel(phi): return rot(D0, phi)
+def build(PV, nose_u, nose_v, body_w):
+    """rocker body polygon (rho = 0) as a function of a few numbers: a nose that sits under D0 and a slim leg down to the pivot"""
+    u0, u1 = nose_u
+    return [(u0, nose_v), (u1, nose_v), (u1 - 0.5, nose_v - 3.0), (PV[0] + body_w, PV[1] + 6.0), (PV[0] + body_w, PV[1] - 6.0), (PV[0] - body_w, PV[1] - 6.0), (PV[0] - body_w, PV[1] + 6.0), (u0 - 1.0, nose_v - 3.0)]
+def check(PV, nose_u, nose_v, body_w, verbose=True):
+    body = build(PV, nose_u, nose_v, body_w)
+    g0 = gap(D0, RD, body)                                          # holding: dowel sits on the nose, gap should be about 0
+    rho_c = next((r/10 for r in range(0, 600) if gap(D0, RD, [rot(p, r/10, PV) for p in body]) >= 0.5), None)
+    rows = []; worst = 1e9; worst_phi = None
+    if rho_c is not None:
+        for phi in range(0, 61, 2):
+            gp = min(gap(dowel(phi), RD, [rot(p, rho, PV) for p in body]) for rho in (rho_c, rho_c + 5))
+            if phi > 3 and gp < worst: worst, worst_phi = gp, phi
+            rows.append((phi, gp))
+    after = min(gap(dowel(phi), RD, body) for phi in range(10, 61, 2))   # rocker back at rest, dowel flipped 10..60
+    if verbose:
+        print(f"PV {PV} nose u {nose_u} v {nose_v} body half-width {body_w}: hold gap {g0:.2f}; nose clears (0.5 mm) at rocker {rho_c} deg; "
+              f"worst gap while the finger flips {worst:.2f} at {worst_phi}; worst gap with the rocker back at rest {after:.2f}")
+    return rho_c, worst, after
+if __name__ == "__main__":
+    print("old layout (nose -27..-20.5 at v = -3, pivot (-23.5,-17), body half-width 4.5):")
+    check((-23.5, -17.0), (-27.0, -20.5), -3.0, 4.5)
+    print("\nsearch: pivot further outboard/down so the leg stays outboard of the dowel's swing:")
+    best = []
+    for pvu in (-26, -28, -30, -32):
+        for pvv in (-14, -18, -22):
+            for hw in (3.0, 4.0, 5.0):
+                r = check((pvu, pvv), (pvu - 4.0, -19.5), -3.0, hw, verbose=False)
+                if r[0] is not None: best.append((min(r[1], r[2]), r[0], pvu, pvv, hw))
+    best.sort(reverse=True)
+    for b in best[:6]: print(f"   min gap {b[0]:5.2f} mm, rocker turn {b[1]:4.1f} deg, pivot ({b[2]},{b[3]}), body half-width {b[4]}")

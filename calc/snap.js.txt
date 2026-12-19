@@ -1,0 +1,7 @@
+const g=require('./geom.js');
+const {SIDE,flapPoly,polyD,PIN_R,FLAP_T}=g;
+for (const F of [35,45,60]) for (const k of ['L','R']) {
+  const S=SIDE[k], closed=flapPoly(S,0); let m=1e9;
+  for(let th=S.rel;th>=-6;th-=0.25) m=Math.min(m,polyD(S.Kf(th,F),closed)-FLAP_T/2-PIN_R);
+  console.log(`snap flip ${F}° at ${(100*0.4).toFixed(0)}% open, ${k}: min clearance to foot on the way back ${m.toFixed(1)} mm`);
+}

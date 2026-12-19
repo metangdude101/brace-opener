@@ -1,0 +1,28 @@
+// During the finger flip, does the roller push INTO the flap sheet?  Signed clearance of the roller (radius 3) to the flap sheet (centreline, 1.2 mm thick).
+// Negative = the roller would have to push the sheet aside.  Pivot Q_cur is the current design: the arm top (+/-46, 84).
+const g = require('./geom.js');
+const { SIDE, flapPoly, polyD, FLAP_T, PIN_R } = g;
+const rotAbout = g.rotAbout;
+function run(k, t, Q, flipSign) {
+  const S = SIDE[k], th = S.thOf(t); const K = S.Kh(th);
+  const worst = { c: 1e9, f: 0 };
+  const poly = flapPoly(S, t);
+  const trace = [];
+  for (let f = 0; f <= 80; f += 2) {
+    const Kf = rotAbout(K, Q, flipSign * f);
+    const c = polyD(Kf, poly) - FLAP_T / 2 - PIN_R;
+    trace.push([f, c]);
+    if (c < worst.c) { worst.c = c; worst.f = f; }
+  }
+  return { worst, trace };
+}
+console.log("Current design: finger pivot Q at the arm top.  Minimum roller clearance to the sheet during a flip (mm; negative = roller must push the sheet).");
+for (const k of ['L', 'R']) {
+  const S = SIDE[k], sg = k === 'L' ? -1 : 1, Q = [sg * 46, 84];
+  for (const t of [0.7, 0.8, 0.9, 1.0]) {
+    // the flip direction is the one that carries the roller inboard-up: left CCW (+), right CW (-) in the (x up-right) plane the helper uses
+    const r = run(k, t, Q, k === 'L' ? 1 : -1);
+    const tr = r.trace.filter(x => x[0] % 10 === 0).map(x => `${x[0]}deg:${x[1].toFixed(1)}`).join('  ');
+    console.log(` ${k} release at t=${t}:  worst ${r.worst.c.toFixed(1)} mm at ${r.worst.f} deg of flip  | ${tr}`);
+  }
+}

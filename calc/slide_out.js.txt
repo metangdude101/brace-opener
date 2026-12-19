@@ -1,0 +1,19 @@
+// Can the hook simply stay hooked while the foot+brace is slid back out along the tip line (reverse of loading)?  Test with the arm stopped where the roller touches the foot.
+// 1) Where does the hooked roller touch the foot (foot starts SOCK mm inside the scanned outer surface)?  2) What is the sheet doing there (how open is the flap)?
+const g = require('./geom.js'); const fs = require('fs');
+const { SIDE, flapPoly, polyD, FLAP_T } = g;
+const D = JSON.parse(fs.readFileSync('../scans/sections_clean.json')); const XC = 65.95;
+const prof = D.front_closed.map(([x, y]) => [x - XC, y]); const closed = prof.concat([prof[0]]);
+function inside(p, poly) { let c = false; for (let i = 0; i < poly.length - 1; i++) { const a = poly[i], b = poly[i + 1]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < a[0] + (p[1] - a[1]) * (b[0] - a[0]) / (b[1] - a[1])) c = !c; } return c; }
+function sd(p) { let m = 1e9; for (let i = 0; i < closed.length - 1; i++) { const a = closed[i], b = closed[i+1]; const abx=b[0]-a[0], aby=b[1]-a[1]; const t=Math.max(0,Math.min(1,((p[0]-a[0])*abx+(p[1]-a[1])*aby)/(abx*abx+aby*aby+1e-12))); m=Math.min(m,Math.hypot(p[0]-a[0]-t*abx,p[1]-a[1]-t*aby)); } return inside(p, closed) ? -m : m; }
+for (const SOCK of [1.2, 3]) {
+  console.log(`\nfoot surface starts ${SOCK} mm inside the scanned outer surface`);
+  for (const k of ['L', 'R']) {
+    const S = SIDE[k]; let tc = null;
+    for (let t = 1.0; t >= 0; t -= 0.01) { const K = S.Kh(S.thOf(t)); if (sd(K) + SOCK - 3.0 < 0) { tc = t; break; } }
+    const th = tc === null ? 0 : S.thOf(tc);
+    // distance between the sheet's tip and the closed position, i.e. how far the flap is still open when the roller rests on the foot
+    const tip = S.E(tc === null ? 0 : tc), tip0 = S.E(0);
+    console.log(` ${k}: roller touches the foot at flap ${(tc*100).toFixed(0)}% open, arm ${th.toFixed(1)} deg; the flap tip is still ${Math.hypot(tip[0]-tip0[0], tip[1]-tip0[1]).toFixed(1)} mm from its closed position`);
+  }
+}

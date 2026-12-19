@@ -1,0 +1,28 @@
+DAFO modular base: what your heel and toe plates must match (mm; X across, Y toward toes, Z up; top of base z = -50, underside z = -58)
+
+Parts: module (print two, mirror one), strip (one). The old one-piece plate is in old_one_piece_base/.
+base_interface.dxf has the outlines and hole centres (layers named by part); import it as a sketch in Fusion.
+
+Lap-joint rule everywhere: TONGUE = lower layer, z -58 .. -53.65, M3 nut trap opens on the underside (hex 5.5 AF, +0.3, 2.8 deep).
+                           LIP    = upper layer, z -53.5 .. -50, M3 clearance 3.4 with a 6.4 x 2.0 counterbore from the top.
+Plan clearance at every lap end is 0.3.
+
+Strip (87.4 x 65.7 x 8):
+  body (full thickness)   |x| <= 34.5, y -37 .. 5, with M4 saddle holes at x = -30, 0, 30 and y = -30, -15, 0 (nut trap 3.6 deep on the underside)
+  end lips                |x| 34.5 .. 43.7, y -37 .. 5, over each module's tongue (M3 at |x| = 39.4, y = -30 and 0)
+  REAR lip                x -38 .. 38, y -48.7 .. -37, M3 at x = -30, 0, 30, y = -43
+  FRONT lip               x -38 .. 38, y 5 .. 17, M3 at x = -30, 0, 30, y = 11
+
+HEEL plate (yours): full-thickness body face at y = -49.0; tongue from the face to y = -37.3 (x -38 .. 38; was -36.7, which overlapped the strip body by 0.3), z -58 .. -53.65,
+  M3 holes + nut traps at x = -30, 0, 30, y = -43.
+TOE plate (yours): body face at y = 17.3; tongue from the face back to y = 5.3 (x -38 .. 38), same layer, M3 holes + nut traps at x = -30, 0, 30, y = 11.
+Your plates' own top surface should be flush at z = -50.
+
+Modules (74 x 70 x 61 tall, 2026-11-22): full-thickness foot |x| 44 .. 118, y -58 .. 12 (carries the pillow blocks, stop tabs and tower).
+  Tongue |x| 34.8 .. 44, y -37 .. 5 under the strip's end lip.  A full-thickness peninsula (|x| 37 .. 44, y -20 .. -8) carries each stop tab.
+Hardware: M3 x 10-12 mm screws (head in the counterbore) + M3 nuts: 4 for module/strip, 6 for heel, 6 for toe. M4 + nut for saddles as before.
+
+NOT checked: the lap-joint strength (alignment only; the pivot loads stay inside each module), or anything about your plates.
+
+2026-11-25: each module now also has a heel-side wall (|x| 98.5 .. ~128, y -87 .. -52, full height to z +3) carrying the detent block; its underside is flush at z -58.  It is outside the heel plate's |x| <= 38 band.  Module screws to the strip: M3 x 6 (button/low head), M3 nuts.
+2026-11-25 (later): module edges are rounded (foot and pillow blocks 2.5-3 mm, the underside and all mating faces stay square/flat), 3 mm fillets around the pillow-block bases and where the heel wall leaves the foot.  Overall size unchanged.

@@ -1,0 +1,30 @@
+"""Torque that the flap puts on the finger about its pivot Q, as the arm swings.  Uses the same geometry as calc/hook_params.py.
+Positive torque = counter-clockwise seen from the front (x right, z up).  The LEFT finger flips counter-clockwise, the RIGHT finger clockwise (mirror).
+Run: python3 -I calc/finger_torque.py"""
+import re, math
+T = open("cad/hook_params.scad").read()
+def vec(k): return [float(x) for x in re.findall(r"-?\d+\.?\d*", re.search(k + r" = \[([^\]]*)\]", T).group(1))]
+def num(k): return float(re.search(k + r" = ([\d.]+)", T).group(1))
+P = {-1: vec("HK_L_P"), 1: vec("HK_R_P")}; K0 = {-1: vec("HK_L_K0"), 1: vec("HK_R_K0")}
+SW = {-1: num("HK_L_SWING"), 1: num("HK_R_SWING")}
+Q0 = {-1: (-46.0, 84.0), 1: (46.0, 84.0)}
+def rot(v, d): r = math.radians(d); return (v[0]*math.cos(r) - v[1]*math.sin(r), v[0]*math.sin(r) + v[1]*math.cos(r))
+def about(p, c, d): v = rot((p[0]-c[0], p[1]-c[1]), d); return (c[0]+v[0], c[1]+v[1])
+MU = 0.3
+for sg in (-1, 1):
+    rs = -sg; p = P[sg]
+    print(f"\n{'LEFT' if sg<0 else 'RIGHT'} finger (flips {'counter-clockwise' if sg<0 else 'clockwise'}); torque in N*mm per N of normal force, positive = pushes toward the FLIPPED position")
+    print("  arm deg   flap open t   roller K          Q               torque/N (no friction)   with friction sliding off   hold(+)/flip(-)?")
+    for th in [x * SW[sg] / 10 for x in range(0, 11)]:
+        t = th / SW[sg]
+        K = about(K0[sg], p, rs*th); Q = about(Q0[sg], p, rs*th)
+        # flap outward normal at the tip (same model as the CAD): N = rot([0,1], -sg*90*t); the roller is below, so the force on it is -N
+        N = rot((0.0, 1.0), -sg*90*t); U = rot((-sg*1.0, 0.0), -sg*90*t)
+        for lab, fric in (("nofric", 0.0), ("fric", MU)):
+            # friction opposes the roller's sliding off along the edge (toward the tip, +U): force on the roller from the flap acts along -U
+            Fx = -N[0] + (-fric * U[0]); Fz = -N[1] + (-fric * U[1])
+            r = (K[0]-Q[0], K[1]-Q[1]); tq = r[0]*Fz - r[1]*Fx            # CCW positive
+            tq_flip = tq * (1 if sg < 0 else -1)                             # positive = toward the flipped position
+            if lab == "nofric": a = tq_flip
+            else: b = tq_flip
+        print(f"  {th:6.2f}   {t:6.2f}      ({K[0]:6.1f},{K[1]:5.1f})   ({Q[0]:6.1f},{Q[1]:5.1f})   {a:+9.1f}            {b:+9.1f}                {'pushes finger toward flipped' if b>0 else 'pushes finger DOWN (holds it hooked)'}")

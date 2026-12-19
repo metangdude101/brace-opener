@@ -1,0 +1,67 @@
+"""Register slices of the noisy scan (brace-scan1.stl) to the clean Fusion sections.
+Usage: python3 -I calc/register_scan.py   (needs /tmp/scan_tris.pkl: list of triangles from the STL)
+Finds, for each section, the scan z-plane and (dx, dy) shift that best match the section spline."""
+import sys, pickle, math
+sys.path.insert(0, "calc")
+import dxf_spline as d
+
+V = pickle.load(open("/tmp/scan_tris.pkl", "rb"))
+pts3 = [p for t in V for p in t]
+
+def build_field(poly, pad=30, step=0.5):
+    xs = [p[0] for p in poly]; ys = [p[1] for p in poly]
+    x0, y0 = min(xs) - pad, min(ys) - pad
+    nx = int((max(xs) + pad - x0) / step) + 1; ny = int((max(ys) + pad - y0) / step) + 1
+    seg = list(zip(poly[:-1], poly[1:]))
+    F = [[0.0] * nx for _ in range(ny)]
+    for j in range(ny):
+        y = y0 + j * step
+        for i in range(nx):
+            x = x0 + i * step; best = 1e9
+            for a, b in seg:
+                abx, aby = b[0] - a[0], b[1] - a[1]; L2 = abx * abx + aby * aby + 1e-12
+                t = max(0.0, min(1.0, ((x - a[0]) * abx + (y - a[1]) * aby) / L2))
+                dd = (x - a[0] - t * abx) ** 2 + (y - a[1] - t * aby) ** 2
+                if dd < best: best = dd
+            F[j][i] = math.sqrt(best)
+    return F, x0, y0, step
+
+def score(F, x0, y0, st, pts, dx, dy):
+    ds = []
+    for x, y in pts:
+        i = int((x - dx - x0) / st); j = int((y - dy - y0) / st)
+        if 0 <= j < len(F) and 0 <= i < len(F[0]): ds.append(F[j][i])
+        else: ds.append(30.0)
+    ds.sort()
+    return ds[len(ds) // 2], ds[int(len(ds) * 0.8)]
+
+def register(name, file, z_guess, dy_guess=-75.5, dx_guess=0.0):
+    poly = d.sample(file, 120)
+    F, x0, y0, st = build_field(poly)
+    results = []
+    for dz in range(-14, 15, 2):
+        z0 = z_guess + dz
+        sl = [(p[0], p[1]) for p in pts3 if abs(p[2] - z0) < 0.8]
+        if len(sl) < 200: continue
+        sl = sl[:: max(1, len(sl) // 700)]
+        best = (1e9, 0, 0, 0)
+        for ddy in range(-14, 15, 2):
+            for ddx in range(-14, 15, 2):
+                m, p80 = score(F, x0, y0, st, sl, dx_guess + ddx, dy_guess + ddy)
+                if m < best[0]: best = (m, dx_guess + ddx, dy_guess + ddy, p80)
+        m, bx, by, _ = best
+        for ddy in [v / 2 for v in range(-4, 5)]:
+            for ddx in [v / 2 for v in range(-4, 5)]:
+                mm, p80 = score(F, x0, y0, st, sl, bx + ddx, by + ddy)
+                if mm < best[0]: best = (mm, bx + ddx, by + ddy, p80)
+        results.append((z0,) + best)
+    results.sort(key=lambda r: r[1])
+    print(f"== {name}: best matches (z plane, median miss, dx, dy, 80th-pct miss)")
+    for r in results[:4]: print("  z %.1f  median %.2f  dx %.1f  dy %.1f  p80 %.2f" % (r[0], r[1], r[2], r[3], r[4]))
+    return results[0]
+
+if __name__ == "__main__":
+    a = register("front section", "scans/Brace-front1.dxf", -260.4)
+    b = register("back section", "scans/Brace-back2.dxf", -300.8)
+    print("scan z spacing between the two best planes: %.1f mm (sections are 40.3 apart)" % (a[0] - b[0]))
+    print("dy difference front-back: %.1f mm  (non-zero would mean the scan is tilted along the foot)" % (a[3] - b[3]))

@@ -1,0 +1,17 @@
+// Does a flipped roller stay clear of the flap as it snaps shut, for several release points?  Uses calc/geom.js (the v7 geometry model).
+const g = require('./geom.js');
+const { SIDE, flapPoly, polyD, PIN_R, FLAP_T } = g;
+for (const F of [45, 60]) {
+  console.log(`--- finger flipped ${F} deg after release; flap then snaps shut from its release opening to closed`);
+  for (const k of ['L', 'R']) {
+    const S = SIDE[k]; let line = ` ${k}:`;
+    for (const t of [0.1, 0.2, 0.3, 0.4]) {
+      const th = S.thOf(t); let m = 1e9;
+      for (let tt = t; tt >= 0; tt -= 0.02) m = Math.min(m, polyD(S.Kf(th, F), flapPoly(S, tt)) - FLAP_T / 2 - PIN_R);
+      // and the roller during the flip with the flap still at its release opening (the finger must leave the flap's way before the flap swings in)
+      let clearAt = null; for (let f = 0; f <= F; f += 0.5) { if (polyD(S.Kf(th, f), flapPoly(S, t)) - FLAP_T / 2 - PIN_R >= 0.3 && clearAt === null) clearAt = f; }
+      line += `  release at ${(t*100).toFixed(0)}% open: roller clear of the flap after ${clearAt === null ? 'never' : clearAt + ' deg'} of flip, min gap while the flap closes ${m.toFixed(1)} mm |`;
+    }
+    console.log(line);
+  }
+}

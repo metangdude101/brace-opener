@@ -1,0 +1,50 @@
+"""Both fingers flipping about their pivots Q (front view, 2D, conservative: the two stems share the same Y range).
+Finger = roller circle at K, stem plate (3 mm) from K up to the bar, bar (12 mm tall) out to Q.  Checks stem-vs-stem and stem-vs-flap-tip overlap during the flip.
+Run: python3 -I calc/flip_collide.py"""
+import re, math, json
+T = open("cad/hook_params.scad").read()
+def vec(k): return [float(x) for x in re.findall(r"-?\d+\.?\d*", re.search(k + r" = \[([^\]]*)\]", T).group(1))]
+def num(k): return float(re.search(k + r" = ([\d.]+)", T).group(1))
+P = {-1: vec("HK_L_P"), 1: vec("HK_R_P")}; K0 = {-1: vec("HK_L_K0"), 1: vec("HK_R_K0")}
+SW = {-1: num("HK_L_SWING"), 1: num("HK_R_SWING")}; Q0 = {-1: (-46.0, 84.0), 1: (46.0, 84.0)}
+BAR_Z0 = num("HK_BAR_Z0"); STEM_X0, STEM_T = 5.0, 3.0; ROLL_R = 3.0
+def rot(v, d): r = math.radians(d); return (v[0]*math.cos(r) - v[1]*math.sin(r), v[0]*math.sin(r) + v[1]*math.cos(r))
+def about(p, c, d): v = rot((p[0]-c[0], p[1]-c[1]), d); return (c[0]+v[0], c[1]+v[1])
+def finger_shapes(sg, th, flip):
+    """returns (roller centre, stem polygon) in front-view coordinates, after arm angle th and finger flip."""
+    rs = -sg; p = P[sg]
+    K = about(K0[sg], p, rs*th); Q = about(Q0[sg], p, rs*th)
+    ib = -sg
+    xs = K[0] + (STEM_X0 if ib > 0 else -STEM_X0 - STEM_T)
+    top = BAR_Z0 + 8
+    poly = [(xs, K[1]-ROLL_R), (xs+STEM_T, K[1]-ROLL_R), (xs+STEM_T, top), (xs, top)]
+    pf = [about(v, Q, rs*flip) for v in poly]; Kf = about(K, Q, rs*flip)
+    return Kf, pf
+def seg_x(a, b, c, d):
+    def o(p, q, r): return (q[0]-p[0])*(r[1]-p[1]) - (q[1]-p[1])*(r[0]-p[0])
+    return o(a,b,c)*o(a,b,d) < 0 and o(c,d,a)*o(c,d,b) < 0
+def inside(p, poly):
+    c = False
+    for i in range(len(poly)):
+        a, b = poly[i], poly[(i+1) % len(poly)]
+        if (a[1] > p[1]) != (b[1] > p[1]) and p[0] < a[0] + (p[1]-a[1])*(b[0]-a[0])/(b[1]-a[1]): c = not c
+    return c
+def overlap(A, B):
+    if any(inside(p, B) for p in A) or any(inside(p, A) for p in B): return True
+    for i in range(4):
+        for j in range(4):
+            if seg_x(A[i], A[(i+1)%4], B[j], B[(j+1)%4]): return True
+    return False
+def run(label, tL, tR, fL_of_u, fR_of_u):
+    worst = None
+    for u in [i/40 for i in range(41)]:
+        KL, pL = finger_shapes(-1, tL*SW[-1], fL_of_u(u)); KR, pR = finger_shapes(1, tR*SW[1], fR_of_u(u))
+        hit = overlap(pL, pR)
+        if hit and worst is None: worst = u
+    print(f"  {label:44s}: " + ("stems COLLIDE from u = %.2f of the flip" % worst if worst is not None else "no stem overlap during the flip"))
+for t in (0.5, 0.4):
+    print(f"release at {t*100:.0f}% open")
+    run("both flip together, 45 deg", t, t, lambda u: 45*u, lambda u: 45*u)
+    run("left flips first (right still hooked)", t, t, lambda u: 45*u, lambda u: 0)
+    run("right flips first (left still hooked)", t, t, lambda u: 0, lambda u: 45*u)
+    run("both flip, but flipped 90 deg", t, t, lambda u: 90*u, lambda u: 90*u)

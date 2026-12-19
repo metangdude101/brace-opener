@@ -1,0 +1,57 @@
+"""Place the 25 mm roller under each flap tip using the real Fusion sections (scans/sections_clean.json).
+Frame: x' = section x - 65.95 (front-section centre), y as in the section, s = mm behind the front cut (toward the heel).
+Run:  python3 -I calc/hook_geometry.py   -> prints the placement and writes cad/hook_params.scad"""
+import json, math
+
+D = json.load(open("scans/sections_clean.json"))
+XC = 65.95
+S_BACK = 40.3
+T_FLAP = 1.2            # flap thickness at the edge (user)
+R_ROLL = 3.0            # roller radius (OD 6)
+CLR = 0.3               # clearance between roller and the flap underside
+OUT = 4.5               # roller centre is this far outward (away from the gap) from the tip, in x
+STEM_T = 2.5            # printed stem thickness
+STEM_CLR = 0.4          # stem to flap tip clearance
+
+def section(name):
+    pts = [(x - XC, y) for x, y in D[name]]
+    return pts          # runs from the RIGHT tip, around the sole, to the LEFT tip
+
+def seg_dist(p, a, b):
+    abx, aby = b[0] - a[0], b[1] - a[1]
+    t = max(0.0, min(1.0, ((p[0] - a[0]) * abx + (p[1] - a[1]) * aby) / (abx * abx + aby * aby + 1e-12)))
+    return math.hypot(p[0] - a[0] - t * abx, p[1] - a[1] - t * aby)
+
+def dist_poly(p, pts):
+    return min(seg_dist(p, pts[i], pts[i + 1]) for i in range(len(pts) - 1))
+
+def inside(p, pts):
+    """Even-odd test with the profile closed across the gap."""
+    n = len(pts); c = False
+    for i in range(n):
+        a, b = pts[i], pts[(i + 1) % n]
+        if (a[1] > p[1]) != (b[1] > p[1]):
+            if p[0] < a[0] + (p[1] - a[1]) * (b[0] - a[0]) / (b[1] - a[1]): c = not c
+    return c
+
+def place(pts, side):
+    """Roller centre under the tip of `side` ('L' = low-x tip, 'R' = high-x tip)."""
+    tip = pts[-1] if side == "L" else pts[0]
+    xc = tip[0] - OUT if side == "L" else tip[0] + OUT
+    need = R_ROLL + T_FLAP + CLR           # centre-to-outer-surface distance
+    y = tip[1] - 1.0
+    while y > 0:
+        c = (xc, y)
+        if inside(c, pts) and dist_poly(c, pts) >= need: break
+        y -= 0.05
+    return tip, (xc, y)
+
+res = {}
+for sec, s in (("front_closed", 0.0), ("back_closed", S_BACK)):
+    pts = section(sec)
+    gap = pts[0][0] - pts[-1][0]
+    print(f"{sec} (s={s}): tips L ({pts[-1][0]:.2f},{pts[-1][1]:.2f})  R ({pts[0][0]:.2f},{pts[0][1]:.2f})  gap {gap:.2f}")
+    for side in ("L", "R"):
+        tip, c = place(pts, side)
+        print(f"   {side}: roller centre ({c[0]:.2f},{c[1]:.2f})  = {tip[1]-c[1]:.2f} below the tip, {abs(tip[0]-c[0]):.1f} outward")
+        res[(sec, side)] = (tip, c)

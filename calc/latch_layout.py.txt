@@ -1,0 +1,26 @@
+"""Pin down the sear-latch layout (LEFT side) and compute where the trip post must sit; the RIGHT side is the mirror image in u with its own release angle.
+Frames:  FINGER/ARM frame: origin = finger pivot Q, u inboard, v up (+ phi = flip = counter-clockwise for the left side).
+Chosen (from calc/latch_tadpole.py): dowel at angle -15 deg, radius 22 -> D0 = (-21.25, -5.7);  rocker pivot (-44, -14);  nose width 5 (u -23.75 .. -18.75 + 1) at v = D0v - RD.
+Run: python3 -I calc/latch_layout.py"""
+import math, sys
+sys.path.insert(0, "calc")
+import latch_tadpole as T
+R_D, ANG = 22.0, -15.0
+D0 = (-R_D*math.cos(math.radians(ANG)), R_D*math.sin(math.radians(ANG)))
+PV = (-44.0, -14.0); NW = 5.0
+nu0, nu1, nv = D0[0] - NW*0.5, D0[0] + NW*0.5 + 1.0, D0[1] - T.RD
+body = T.rocker(PV, nu0, nu1, nv)
+print("dowel D0 (u,v) = (%.2f, %.2f); nose top v = %.2f; nose u %.2f..%.2f; rocker pivot %s" % (D0[0], D0[1], nv, nu0, nu1, PV))
+print("hold gap %.2f mm" % T.gap(D0, T.RD, body))
+rho_c = next(r/10 for r in range(0, 400) if T.gap(D0, T.RD, [T.rot(p, r/10, PV) for p in body]) >= 0.5)
+print("nose clears the dowel at rocker %.1f deg (0.5 mm gap)" % rho_c)
+# lever arm: the trip leaf sits on a TAIL that sticks out of the pivot; the post (radius 2.5, in the arm frame) pushes on it.
+# tail: from the pivot toward -u (outboard) and DOWN, length LT.  The leaf tip travels on a circle of radius LT about PV.
+for LT in (14.0, 18.0, 22.0):
+    tip = (PV[0] - LT*0.6, PV[1] - LT*0.8)           # tail pointing outboard-down at 53 deg below the horizontal
+    # a post pushing the tail tip along +u rotates the rocker CCW? (tip is below-left of the pivot: a push toward +u gives CCW).
+    ct = T.rot(tip, 0.0, PV)
+    swing = [T.rot(tip, r, PV) for r in (0, rho_c, rho_c + 4)]
+    print(f"  tail length {LT:4.0f}: tip at {tuple(round(x,1) for x in tip)}; after {rho_c:.0f} deg turn it moves {math.dist(swing[0], swing[1]):.1f} mm (post path length in the arm frame needed)")
+# post motion in the arm frame (from calc/latch2d.py): about 1.8 mm per degree of arm angle, mostly along u.
+print("arm angle needed for the push: %.1f mm / 1.8 mm per deg, per tail length above" % 0)

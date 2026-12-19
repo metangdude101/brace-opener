@@ -1,0 +1,6 @@
+# local-only files (originals with personal metadata, scratch)
+private/
+*.tmp
+__pycache__/
+.DS_Store
+Thumbs.db

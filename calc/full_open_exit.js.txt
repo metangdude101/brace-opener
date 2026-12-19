@@ -1,0 +1,22 @@
+// Release at FULL open: after the finger flips F deg, the arm eases back to park.  Does the flipped roller stay clear of the closing/closed flap and of the foot?
+const g = require('./geom.js'); const fs = require('fs');
+const { SIDE, flapPoly, polyD, PIN_R, FLAP_T } = g;
+const D = JSON.parse(fs.readFileSync('../scans/sections_clean.json')); const XC = 65.95;
+const prof = D.front_closed.map(([x, y]) => [x - XC, y]); const closed = prof.concat([prof[0]]);
+function inside(p, poly) { let c = false; for (let i = 0; i < poly.length - 1; i++) { const a = poly[i], b = poly[i + 1]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < a[0] + (p[1] - a[1]) * (b[0] - a[0]) / (b[1] - a[1])) c = !c; } return c; }
+for (const F of [35, 45, 60]) {
+  let line = `finger flipped ${F} deg: `;
+  for (const k of ['L', 'R']) {
+    const S = SIDE[k]; let minFlap = 1e9, minFoot = 1e9;
+    for (let th = S.full; th >= -6; th -= 0.25) {
+      const K = S.Kf(th, F);
+      // flap closes at the same time as the arm eases back: worst case the flap is fully closed already
+      minFlap = Math.min(minFlap, polyD(K, flapPoly(S, 0)) - FLAP_T / 2 - PIN_R);
+      // distance to the foot proxy (closed profile pulled in 1.2 mm), positive = clear
+      let m = 1e9; for (let i = 0; i < closed.length - 1; i++) { const a = closed[i], b = closed[i + 1]; const abx = b[0]-a[0], aby = b[1]-a[1]; const t = Math.max(0, Math.min(1, ((K[0]-a[0])*abx + (K[1]-a[1])*aby)/(abx*abx+aby*aby+1e-12))); m = Math.min(m, Math.hypot(K[0]-a[0]-t*abx, K[1]-a[1]-t*aby)); }
+      minFoot = Math.min(minFoot, (inside(K, closed) ? -m : m) + 1.2 - PIN_R);
+    }
+    line += `${k}: min gap to closed flap ${minFlap.toFixed(1)} mm, to foot ${minFoot.toFixed(1)} mm   `;
+  }
+  console.log(line);
+}

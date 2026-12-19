@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DAFO Opener v7 – Swing arms, 25 mm roller hooks</title>
+<style>
+  body { font-family: -apple-system, Helvetica, Arial, sans-serif; margin: 24px auto; max-width: 1250px; color: #222; background: #fafafa; }
+  h1 { margin-bottom: 4px; }
+  .sub { color: #555; margin-top: 0; }
+  .row { display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 24px; }
+  .card { background: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 16px; flex: 1 1 520px; }
+  .card h2 { margin: 0 0 8px; font-size: 18px; }
+  svg text { font-size: 11px; fill: #333; }
+  svg .title { font-size: 13px; font-weight: 600; }
+  svg .dim { fill: #777; }
+  .steps { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+  .steps button { padding: 7px 10px; border: 1px solid #bbb; background: #f4f4f4; border-radius: 6px; cursor: pointer; font-size: 13px; }
+  .steps button.on { background: #2b6cb0; color: #fff; border-color: #2b6cb0; }
+  #caption { min-height: 44px; font-size: 15px; background: #eef5ff; border-radius: 6px; padding: 8px 10px; }
+  .sticky { position: sticky; top: 0; background: #fafafa; z-index: 5; padding: 6px 0; }
+  .legend span { display: inline-block; margin-right: 14px; font-size: 13px; }
+  .sw { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; margin-right: 4px; border-radius: 3px; }
+  ul { margin: 6px 0; } li { margin: 3px 0; }
+  .warn { background: #fff6e5; border: 1px solid #f0c36d; border-radius: 6px; padding: 8px 12px; }
+  table { border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+  td, th { border: 1px solid #ddd; padding: 3px 8px; text-align: right; }
+  th { background: #f4f4f4; }
+</style>
+</head>
+<body>
+<h1>DAFO Opener v7: swing arms with 25 mm roller hooks</h1>
+<p class="sub">Each flap is pulled open by an arm that swings on a pivot shaft along the side of the brace. A finger on the end of the arm carries a <b>25 mm-long roller</b> that sits under the flap edge and lifts it along its length, like two fingertips. Pushing the handle forward opens the flap. On the way back, a cam flips the finger when the flap is still about 40% open. The roller rolls off the edge while there's still room, and the flap closes onto your foot. Nothing is left between the flap and your foot, and nothing passes over the foot opening.</p>
+
+<div class="card warn" style="margin-bottom:24px">
+  <b>What changed from v6</b>
+  <ul>
+    <li><b>The hook is now 25 mm long.</b> In v6 the "pin" was drawn end-on, so it looked like a dot. It is now clearly a rod running <i>along</i> the flap edge, 25 mm long, and it lifts the edge along that whole length.</li>
+    <li><b>Your thickness numbers:</b> the flap is 1.2 mm at the edge, and there's no liner at the flaps, so the roller touches bare shell.</li>
+    <li><b>Where the hooks are:</b> see the next panel. Short answer: neither at the heel nor at the toe plate. They sit in the 40 mm stretch where the two flaps meet, toward its front.</li>
+  </ul>
+</div>
+
+<div class="card" style="margin-bottom:24px">
+  <h2>Where the hooks go along the brace, and what they look like</h2>
+  <svg viewBox="0 0 1180 660" width="100%">
+    <defs>
+      <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#b7c9e3" stroke-width="2"/></pattern>
+    </defs>
+    <!-- ===== SIDE VIEW (scale 2.4 px/mm), X = 60 + z*2.4, Y = 280 - y*2.4 ===== -->
+    <text class="title" x="20" y="20">Side view (heel on the left, toes on the right). Sizes are yours</text>
+    <rect x="300" y="24" width="64" height="246" fill="#7d8790" opacity="0.18"/>
+    <text x="304" y="40" fill="#555">arms + hooks</text><text x="304" y="54" fill="#555">sit here</text>
+    <path d="M60 280 L60 64 Q60 28 96 28 L156 40 Q228 52 276 95 L372 138 Q382 208 396 256 L557 273 L557 280 Z" fill="#cfe0f5" stroke="#2b6cb0" stroke-width="3"/>
+    <path d="M276 95 L372 138" stroke="#1a4f8a" stroke-width="5"/>
+    <!-- roller under the edge -->
+    <line x1="312" y1="121" x2="372" y2="147" stroke="#e8a33d" stroke-width="12" stroke-linecap="round"/>
+    <line x1="312" y1="104" x2="372" y2="130" stroke="#7d8790" stroke-width="3"/>
+    <text x="388" y="120" fill="#b97a1c" font-weight="600">roller: 25 mm long, just under the edge</text>
+    <text x="388" y="134" fill="#555">(its stem comes up through the gap between the flaps)</text>
+    <text x="130" y="200" fill="#1a4f8a">heel / ankle part</text>
+    <text x="440" y="250" fill="#1a4f8a">toe plate (low)</text>
+    <text x="210" y="74" fill="#1a4f8a">flap edges meet here ↘</text>
+    <!-- dims -->
+    <g stroke="#333" stroke-width="1">
+      <line x1="60" y1="300" x2="276" y2="300"/><line x1="276" y1="300" x2="372" y2="300"/><line x1="372" y1="300" x2="557" y2="300"/>
+      <line x1="60" y1="292" x2="60" y2="308"/><line x1="276" y1="292" x2="276" y2="308"/><line x1="372" y1="292" x2="372" y2="308"/><line x1="557" y1="292" x2="557" y2="308"/>
+      <line x1="312" y1="318" x2="372" y2="318" stroke="#b97a1c" stroke-width="2"/><line x1="312" y1="312" x2="312" y2="324" stroke="#b97a1c"/>
+    </g>
+    <text x="120" y="316">90 mm ankle opening</text>
+    <text x="290" y="296">40 mm flaps</text>
+    <text x="420" y="316">77 mm toe plate</text>
+    <text x="300" y="338" fill="#b97a1c">hooks: front 25 mm of the 40</text>
+    <text x="265" y="88" font-size="10">77</text><text x="378" y="150" font-size="10">59</text>
+
+    <!-- ===== TOP VIEW: X = 60 + z*2.4, Y = 500 - x*1.9 ===== -->
+    <text class="title" x="20" y="372">Top view (looking down into the empty brace)</text>
+    <path d="M60 500 C60 440 80 428 130 428 L372 421 C470 421 557 440 557 500 C557 560 470 579 372 579 L130 572 C80 572 60 560 60 500 Z" fill="#cfe0f5" stroke="#2b6cb0" stroke-width="3"/>
+    <rect x="372" y="421" width="185" height="158" fill="url(#hatch)" opacity="0.8"/>
+    <ellipse cx="166" cy="500" rx="100" ry="46" fill="#fff" stroke="#1a4f8a" stroke-width="2"/>
+    <path d="M262 497 L372 487 L372 513 L262 503 Z" fill="#fff" stroke="#1a4f8a" stroke-width="2"/>
+    <text x="140" y="504" fill="#1a4f8a">ankle hole</text>
+    <text x="430" y="504" fill="#1a4f8a">toe plate</text>
+    <text x="276" y="470" fill="#1a4f8a">left flap</text><text x="276" y="540" fill="#1a4f8a">right flap</text>
+    <!-- stems in the gap + rollers under edges (dashed = hidden under flap) -->
+    <line x1="312" y1="494" x2="372" y2="489" stroke="#555" stroke-width="2.5"/>
+    <line x1="312" y1="506" x2="372" y2="511" stroke="#555" stroke-width="2.5"/>
+    <rect x="312" y="480" width="60" height="9" fill="#e8a33d" opacity="0.55" stroke="#b97a1c" stroke-dasharray="3 2"/>
+    <rect x="312" y="511" width="60" height="9" fill="#e8a33d" opacity="0.55" stroke="#b97a1c" stroke-dasharray="3 2"/>
+    <!-- arms outside -->
+    <rect x="312" y="384" width="60" height="26" fill="#7d8790"/><rect x="312" y="590" width="60" height="26" fill="#7d8790"/>
+    <text x="378" y="400">left arm (outside the shell)</text><text x="378" y="608">right arm</text>
+    <text x="20" y="650">Gap between the flap edges: 3 mm at the back, 14 mm at the front. At the back end of the rollers it is ~7 mm, room for two 1.5 mm stems.</text>
+    <path d="M90 620 L180 620 m-10 -6 l10 6 l-10 6" stroke="#2b6cb0" stroke-width="2.5" fill="none"/>
+    <text x="190" y="624" fill="#1a4f8a">the tray pushes the brace this way. The hooks slip in from the toe end, over the low toe plate, into the gap</text>
+
+    <!-- ===== HOOK CLOSE-UPS ===== -->
+    <g transform="translate(660,20)">
+      <text class="title" x="0" y="0">One hook, seen from the side (2.5× scale)</text>
+      <rect x="20" y="20" width="200" height="40" fill="#e8a33d" stroke="#b97a1c" rx="4"/>
+      <text x="230" y="44">finger (6 mm aluminium)</text>
+      <rect x="40" y="60" width="160" height="56" fill="#9aa3ad" stroke="#666"/>
+      <text x="230" y="92">stem (1.5 mm stainless plate)</text>
+      <text x="230" y="106" fill="#777">passes through the gap</text>
+      <rect x="30" y="116" width="180" height="14" rx="7" fill="#f3d39c" stroke="#b97a1c" stroke-width="2"/>
+      <path d="M30 123 Q22 123 22 130" fill="none" stroke="#b97a1c" stroke-width="2"/>
+      <text x="230" y="128" font-weight="600" fill="#b97a1c">roller: Ø5 mm × 25 mm</text>
+      <text x="230" y="142" fill="#777">acetal sleeve, free to spin on a Ø3 mm pin.</text>
+      <text x="230" y="156" fill="#777">Rounded, tapered toe-end so it threads in</text>
+      <line x1="30" y1="168" x2="210" y2="168" stroke="#333"/><line x1="30" y1="162" x2="30" y2="174" stroke="#333"/><line x1="210" y1="162" x2="210" y2="174" stroke="#333"/>
+      <text x="96" y="186">25 mm</text>
+    </g>
+    <g transform="translate(660,250)">
+      <text class="title" x="0" y="-22">Seen end-on, flap closed (5× scale)</text>
+      <!-- left flap edge, 1.2 mm thick, thickening -->
+      <path d="M30 150 C30 80 70 54 150 54" fill="none" stroke="#2b6cb0" stroke-width="7" stroke-linecap="round"/>
+      <path d="M350 150 C350 80 310 54 222 54" fill="none" stroke="#2b6cb0" stroke-width="7" stroke-linecap="round"/>
+      <text x="40" y="44" fill="#1a4f8a">left flap, 1.2 mm at the edge</text>
+      <!-- stems -->
+      <rect x="166" y="0" width="8" height="66" fill="#9aa3ad" stroke="#666"/>
+      <rect x="198" y="0" width="8" height="66" fill="#9aa3ad" stroke="#666"/>
+      <circle cx="150" cy="73" r="12.5" fill="#f3d39c" stroke="#b97a1c" stroke-width="2"/>
+      <circle cx="150" cy="73" r="7.5" fill="#fff" stroke="#b97a1c"/>
+      <circle cx="222" cy="73" r="12.5" fill="#f3d39c" stroke="#b97a1c" stroke-width="2"/>
+      <circle cx="222" cy="73" r="7.5" fill="#fff" stroke="#b97a1c"/>
+      <line x1="174" y1="66" x2="162" y2="70" stroke="#666" stroke-width="5"/>
+      <line x1="198" y1="66" x2="210" y2="70" stroke="#666" stroke-width="5"/>
+      <text x="236" y="110">each roller tucks ~4 mm under its edge</text>
+      <text x="214" y="12" fill="#555">two stems in the gap</text>
+      <text x="0" y="200">With the force spread along 25 mm of edge, the thin flap can't fold</text>
+      <text x="0" y="214">around the roller and slip off, which was your worry with a point contact.</text>
+      <text x="0" y="236">The roller is round so that as the edge tips from flat to upright, it rolls</text>
+      <text x="0" y="250">on the roller instead of scraping.</text>
+      <text x="0" y="272">20 N spread over 25 mm is 0.8 N per mm of edge: gentle, like two fingertips.</text>
+    </g>
+  </svg>
+  <ul>
+    <li><b>Why not the toe plate or the heel:</b> those parts don't open. Only the two flaps move, and they meet in the 40 mm between the ankle opening and the toe plate. The hooks have to grab the flap edges there.</li>
+    <li><b>Why the front of that 40 mm:</b> that's where the gap between the edges is widest (14 mm), so the two stems fit through. At the back the gap is only 3 mm, too tight.</li>
+    <li><b>Toe-plate width (84 mm):</b> the arms and pillow blocks stay at least 49 mm out from the centreline, so the toe plate passes between them with about 7 mm to spare on each side.</li>
+    <li><b>Tray travel:</b> the brace has to start fully behind the hooks, so the tray moves about <b>110 mm</b>.</li>
+  </ul>
+</div>
+
+<!-- ============ A. MEASUREMENTS ============ -->
+<div class="card" style="margin-bottom:24px">
+  <h2>A. What your measurements show: the flap edges move along arcs</h2>
+  <svg id="meas" viewBox="0 0 900 330" width="100%"></svg>
+  <div id="fitTable"></div>
+  <ul>
+    <li>From closed to fully open, each flap edge moves <b>22–43 mm sideways</b> and <b>rises 7–15 mm</b>. Any hook that pulls straight sideways has to fight that rise. (That's also why the hangers in v3/v4 appeared to shrink: the animation was cheating. A rigid hanger can't change length.)</li>
+    <li>A circle centred on a pivot <b>58 mm out from the centreline and 10 mm below the sole</b> passes within a few mm of every point you measured (table above). The partly-open points also fall on the arc. I had to guess their sideways position, since you gave only the gap and heights.</li>
+    <li>So an arm swinging on that pivot moves its tip along the same path the flap edge wants to take. The flap only has to bend the way it naturally does.</li>
+  </ul>
+</div>
+
+
+
+<div class="sticky">
+  <div class="legend">
+    <span><i class="sw" style="background:#2b6cb0"></i>DAFO shell</span>
+    <span><i class="sw" style="background:#7d8790"></i>Arm (6 mm aluminium plate)</span>
+    <span><i class="sw" style="background:#e8a33d"></i>Finger + 25 mm roller</span>
+    <span><i class="sw" style="background:#c0392b"></i>Cam track + follower</span>
+    <span><i class="sw" style="background:#6b4fa0"></i>Handles</span>
+    <span><i class="sw" style="background:#f1c9a5"></i>Your foot</span>
+  </div>
+  <div class="steps" id="steps"></div>
+  <div id="caption"></div>
+</div>
+
+<div class="row">
+  <div class="card">
+    <h2>B. Front view at the hooks (looking from the toes toward the heel)</h2>
+    <svg id="front" viewBox="0 0 660 520" width="100%"></svg>
+    <div id="readout" style="font-size:13px;color:#444"></div>
+  </div>
+  <div class="card">
+    <h2>C. The cam: the hook goes out one way and comes back another</h2>
+    <svg id="loop" viewBox="0 0 560 520" width="100%"></svg>
+  </div>
+</div>
+
+<div class="row">
+  <div class="card">
+    <h2>D. How the cam works (left arm, close up)</h2>
+    <svg viewBox="0 0 560 360" width="100%">
+      <text class="title" x="10" y="18">The finger pivots on the arm. A follower on its tail rides in a groove cut in a fixed plate.</text>
+      <!-- cam plate -->
+      <rect x="20" y="40" width="300" height="290" rx="10" fill="#f5e3e1" stroke="#c0392b"/>
+      <text x="30" y="58" fill="#c0392b">cam plate (fixed to the base, behind the arm)</text>
+      <!-- groove loop -->
+      <path d="M90 270 C130 200 190 140 250 110 L262 126 C210 160 180 190 170 205 C150 205 120 225 106 282 Z" fill="none" stroke="#c0392b" stroke-width="10" stroke-linejoin="round" opacity="0.35"/>
+      <path d="M90 270 C130 200 190 140 250 110" fill="none" stroke="#1e8449" stroke-width="3"/>
+      <path d="M262 126 C210 160 180 190 170 205 C150 205 120 225 106 282" fill="none" stroke="#c0392b" stroke-width="3"/>
+      <path d="M246 112 l10 -4 l-4 10" stroke="#1e8449" stroke-width="2" fill="none"/>
+      <text x="120" y="160" fill="#1e8449">outer track: OPENING</text>
+      <text x="120" y="174" fill="#1e8449">(finger stays hooked)</text>
+      <text x="178" y="226" fill="#c0392b">inner track: CLOSING.</text>
+      <text x="178" y="240" fill="#c0392b">The kink here flips the finger</text>
+      <text x="178" y="254" fill="#c0392b">when the flap is 40% open</text>
+      <!-- gates -->
+      <path d="M252 104 L270 130" stroke="#333" stroke-width="4"/>
+      <text x="272" y="104">gate 1: spring flap. At full open</text>
+      <text x="272" y="118">it sends the follower onto the</text>
+      <text x="272" y="132">closing track</text>
+      <path d="M84 276 L110 290" stroke="#333" stroke-width="4"/>
+      <text x="20" y="312">gate 2: back at home the follower</text>
+      <text x="20" y="326">rejoins the opening track (only once the tray is out)</text>
+      <!-- legend for parts -->
+      <g transform="translate(350,170)">
+        <rect x="0" y="0" width="190" height="150" fill="#fff" stroke="#ddd" rx="6"/>
+        <line x1="20" y1="120" x2="110" y2="40" stroke="#7d8790" stroke-width="12" stroke-linecap="round"/>
+        <circle cx="110" cy="40" r="6" fill="#333"/>
+        <line x1="110" y1="40" x2="160" y2="80" stroke="#e8a33d" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="160" cy="80" r="6" fill="#e8a33d" stroke="#b97a1c"/>
+        <line x1="110" y1="40" x2="88" y2="18" stroke="#e8a33d" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="88" cy="18" r="5" fill="#c0392b"/>
+        <text x="24" y="140">arm</text>
+        <text x="118" y="36">finger pivot</text>
+        <text x="130" y="100">roller</text>
+        <text x="20" y="16">follower</text>
+      </g>
+    </svg>
+    <ul>
+      <li>This is the same idea as a click-pen: a loop-shaped groove with two one-way gates. Going out and coming back are separate tracks, so the hook can't take the wrong path.</li>
+      <li><b>Gate 2 is interlocked with the tray.</b> At the end of the closing stroke the arm stops at a park notch, with the finger still flipped up. Only after you slide the tray (and your foot) out does the arm drop to home. That's when the follower rejoins the opening track and the finger re-hooks, in free air, ready for next time.</li>
+      <li>Everything is flat parts. The arm, finger and cam plate can be laser-cut by SendCutSend (6 mm aluminium, or 6 mm acetal for the cam plate). The follower is a shoulder bolt with a bearing.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>E. Forces, from your 2 kg measurement</h2>
+    <div id="forces"></div>
+    <ul>
+      <li><b>Handles:</b> one on each side, swinging forward through bevel sector gears (about 2:1), with a handbrake-style ratchet so it holds wherever you stop. Press the thumb button to ease it back.</li>
+      <li>The left and right arms swing different amounts because your right flap travels further. Each side has its own stop screw.</li>
+      <li>The loads are tiny for 6 mm aluminium. The parts are sized for stiffness and feel, not strength.</li>
+    </ul>
+    <div class="warn">
+      <b>Still to check:</b>
+      <ol style="margin:6px 0">
+        <li>Is your <b>left</b> the big-toe (inner) side?</li>
+        <li>In my top view, the gap between the flap edges <b>narrows steadily from 14 mm to 3 mm</b> over the 40 mm. Is that roughly right, or does it stay wide and then pinch at the back?</li>
+        <li>How tall is the <b>toe plate</b> where it meets the flaps? The rollers pass over it at about 55 mm high.</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const smooth = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+const add = (a, b) => [a[0] + b[0], a[1] + b[1]], sub = (a, b) => [a[0] - b[0], a[1] - b[1]], mul = (a, k) => [a[0] * k, a[1] * k];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1];
+const rotv = ([x, y], deg) => { const r = deg * Math.PI / 180, c = Math.cos(r), s = Math.sin(r); return [x * c - y * s, x * s + y * c]; };
+const rotAbout = (p, c, deg) => add(rotv(sub(p, c), deg), c);
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const angOf = v => Math.atan2(v[1], v[0]) * 180 / Math.PI;
+function el(tag, attrs, text, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined && text !== null) e.textContent = text;
+  parent.appendChild(e); return e;
+}
+
+/* ===== Geometry (mm). x across (0 = shell centreline), y up (0 = sole). Hooks act at your "Front" section. ===== */
+const PIV = { L: [-58, -10], R: [58, -10] };
+const MEAS = {
+  back:  { wall: 38,   L: { c: [-6, 77],    p: [-21.5, 86], o: [-39.5, 89] }, R: { c: [-3, 77],  p: [17.5, 90], o: [39.5, 92] } },
+  front: { wall: 41.5, L: { c: [-13.5, 59], p: [-21.5, 60], o: [-36, 66] },   R: { c: [0.5, 59], p: [17.5, 67], o: [36, 72] } },
+};
+const WALL = 41.5, FLAP_T = 1.2, PIN_R = 2.5, PIN_OFF = FLAP_T / 2 + PIN_R + 0.3, DRAW_T = 2;
+const FLIP = 45, REL = 0.4, PARK = -6, FORCE_N = 20, HANDLE_M = 0.2, RATIO = 2;
+
+function makeSide(key) {
+  const sg = key === 'L' ? -1 : 1, rs = -sg, M = MEAS.front[key], P = PIV[key];
+  const a0 = angOf(sub(M.c, P)), a1 = angOf(sub(M.o, P)), r0 = dist(M.c, P), r1 = dist(M.o, P);
+  const E = t => { const a = lerp(a0, a1, t) * Math.PI / 180, r = lerp(r0, r1, t); return add(P, [r * Math.cos(a), r * Math.sin(a)]); };
+  const U = t => rotv([-sg, 0], -sg * 90 * t);         // along the edge, pointing to its tip
+  const N = t => rotv([0, 1], -sg * 90 * t);           // outward normal of the flap
+  const at = (t, du, dn) => add(add(E(t), mul(U(t), du)), mul(N(t), dn));
+  const toF = (p, t) => { const d = sub(p, E(t)); return [dot(d, U(t)), dot(d, N(t))]; };
+  const K0 = at(0, -4, -PIN_OFF), Q0 = [sg * 46, 84];
+  const Kh = th => rotAbout(K0, P, rs * th), Qh = th => rotAbout(Q0, P, rs * th);
+  const Kf = (th, f) => rotAbout(Kh(th), Qh(th), rs * f);
+  // arm angle that keeps the hooked pin at (-4, -PIN_OFF) in the edge frame, for each flap opening t
+  const tab = [];
+  for (let i = 0; i <= 50; i++) {
+    const t = i / 50; let best = { e: 1e9, th: 0 };
+    for (let th = -2; th <= 35; th += 0.02) { const [du, dn] = toF(Kh(th), t); const e = Math.hypot(du + 4, dn + PIN_OFF); if (e < best.e) best = { e, th }; }
+    tab.push({ t, th: best.th, e: best.e });
+  }
+  const tOf = th => { if (th <= tab[0].th) return 0; for (let i = 1; i < tab.length; i++) if (th <= tab[i].th) return lerp(tab[i - 1].t, tab[i].t, (th - tab[i - 1].th) / (tab[i].th - tab[i - 1].th)); return 1; };
+  const thOf = t => tab[Math.round(clamp(t) * 50)].th;
+  const full = thOf(1), rel = thOf(REL);
+  return { key, sg, rs, P, E, U, N, at, toF, K0, Q0, Kh, Qh, Kf, tab, tOf, thOf, full, rel, maxMiss: Math.max(...tab.map(r => r.e)) };
+}
+const SIDE = { L: makeSide('L'), R: makeSide('R') };
+
+function flapPath(S, t, X, Y) {
+  const Ep = S.E(t), u = S.U(t), Wb = [S.sg * WALL, 15], d = dist(Wb, Ep);
+  const p1 = [Wb[0], Wb[1] + 0.55 * d], p2 = sub(Ep, mul(u, 0.35 * d));
+  const f = p => `${X(p[0])},${Y(p[1])}`;
+  return `M${f(Ep)} C${f(p2)} ${f(p1)} ${f(Wb)}`;
+}
+function flapPoly(S, t, n = 30) {
+  const Ep = S.E(t), u = S.U(t), Wb = [S.sg * WALL, 15], d = dist(Wb, Ep);
+  const p1 = [Wb[0], Wb[1] + 0.55 * d], p2 = sub(Ep, mul(u, 0.35 * d)), o = [];
+  for (let i = 0; i <= n; i++) { const s = i / n, a = (1 - s) ** 3, b = 3 * (1 - s) ** 2 * s, c = 3 * (1 - s) * s * s, e = s ** 3;
+    o.push([a * Ep[0] + b * p2[0] + c * p1[0] + e * Wb[0], a * Ep[1] + b * p2[1] + c * p1[1] + e * Wb[1]]); }
+  return o;
+}
+const segD = (p, a, b) => { const ab = sub(b, a), t = clamp(dot(sub(p, a), ab) / dot(ab, ab)); return dist(p, add(a, mul(ab, t))); };
+const polyD = (p, pl) => { let m = 1e9; for (let i = 0; i < pl.length - 1; i++) m = Math.min(m, segD(p, pl[i], pl[i + 1])); return m; };
+
+/* ===== per-side state from (arm fraction a, flip fraction f, tray engaged) ===== */
+function sideState(S, a, f, engaged) {
+  const th = a >= 0 ? a * S.full : -a * PARK; // negative a = toward park
+  const fd = f * FLIP;
+  const K = S.Kf(th, fd), Q = S.Qh(th);
+  let t = 0;
+  if (engaged) t = S.tOf(th) * (1 - smooth((f - 0.25) / 0.35));
+  return { th, fd, K, Q, t };
+}
+// cam follower: point on the finger's tail, 16 mm behind the finger pivot
+function follower(S, th, fd) {
+  const Q = S.Qh(th), K = S.Kf(th, fd);
+  return add(Q, mul(sub(Q, K), 16 / dist(Q, K)));
+}
+
+/* ===== steps ===== */
+const rf = k => SIDE[k].rel / SIDE[k].full;
+const STEPS = [
+  { name: '1. Load brace', tray: 0, aL: 0, aR: 0, fL: 0, fR: 0, foot: 0, strap: 0,
+    cap: 'Pull the tray toward you and drop the brace in. The arms are at home with the hook pins down, ready.' },
+  { name: '2. Push tray in', tray: 1, aL: 0, aR: 0, fL: 0, fR: 0, foot: 0, strap: 0,
+    cap: 'Push the tray away until it clicks. The rollers enter from the toe end, pass over the low toe plate and slide into the gap (their ends are tapered), so each roller ends up just under its edge.' },
+  { name: '3. Left handle forward', tray: 1, aL: 1, aR: 0, fL: 0, fR: 0, foot: 0, strap: 0,
+    cap: 'Push the left handle forward. The arm swings out and the roller lifts the flap edge up and out along the arc your measurements describe. The ratchet holds it.' },
+  { name: '4. Right handle forward', tray: 1, aL: 1, aR: 1, fL: 0, fR: 0, foot: 0, strap: 0,
+    cap: 'Same on the right. This arm swings further because your right flap travels further.' },
+  { name: '5. Foot in', tray: 1, aL: 1, aR: 1, fL: 0, fR: 0, foot: 1, strap: 0,
+    cap: 'Both flaps are wide open, and the arms and handles are all outside the shell. Put your foot straight down in.' },
+  { name: '6. Ease handles back', tray: 1, aL: rf('L'), aR: rf('R'), fL: 0, fR: 0, foot: 1, strap: 0,
+    cap: 'Press the thumb buttons and ease both handles back. The rollers guide the flaps closed, under control.' },
+  { name: '7. Cam flips the hook', tray: 1, aL: rf('L'), aR: rf('R'), fL: 1, fR: 1, foot: 1, strap: 0,
+    cap: 'When the flaps are still about 40% open, the follower hits the kink in the closing track. The finger flips up, the roller rolls off the edge, and the flap closes onto your foot. (Steps 6–8 are one continuous pull; they are split up so you can see each part.)' },
+  { name: '8. Back to park', tray: 1, aL: -1, aR: -1, fL: 1, fR: 1, foot: 1, strap: 0,
+    cap: 'Keep pulling. The arms go back to the park notch with the fingers still flipped up, well above your foot.' },
+  { name: '9. Straps', tray: 1, aL: -1, aR: -1, fL: 1, fR: 1, foot: 1, strap: 1,
+    cap: 'Do the velcro straps yourself.' },
+  { name: '10. Slide tray out', tray: 0, aL: 0, aR: 0, fL: 0, fR: 0, foot: 1, strap: 1,
+    cap: 'Slide your foot back. The tray comes with it and the brace leaves the arms. With the tray out, the arms drop from park to home and the cam re-hooks the fingers in free air, ready for next time.' },
+];
+let cur = Object.fromEntries(Object.entries(STEPS[0]).filter(([k]) => !['name', 'cap'].includes(k)));
+let target = { ...cur };
+
+/* ===== B. front view ===== */
+const front = document.getElementById('front');
+const FX = x => 330 + x * 3, FY = y => 440 - y * 3;
+const fp = p => `${FX(p[0])},${FY(p[1])}`;
+function drawFront() {
+  front.innerHTML = '';
+  const engaged = cur.tray > 0.97;
+  const st = { L: sideState(SIDE.L, cur.aL, cur.fL, engaged), R: sideState(SIDE.R, cur.aR, cur.fR, engaged) };
+  // base + tray + pillow blocks
+  el('rect', { x: FX(-108), y: FY(-22), width: 216 * 3, height: 30, fill: '#9aa3ad', rx: 3 }, null, front);
+  el('rect', { x: FX(-44), y: FY(0), width: 88 * 3, height: 22, fill: '#c3c9cf' }, null, front);
+  el('text', { x: FX(-6), y: FY(-4) }, 'tray', front);
+  for (const k of ['L', 'R']) el('rect', { x: FX(PIV[k][0] - 9), y: FY(-1), width: 54, height: 50, fill: '#9aa3ad', stroke: '#7d8790' }, null, front);
+  // foot
+  if (cur.foot > 0) {
+    el('ellipse', { cx: FX(0), cy: FY(29), rx: 38 * 3, ry: 27 * 3, fill: '#f1c9a5', stroke: '#c99a74', 'stroke-width': 2, opacity: cur.foot }, null, front);
+    el('text', { x: FX(-12), y: FY(26), fill: '#7a4f2c', opacity: cur.foot }, 'your foot', front);
+  }
+  // shell
+  const op = engaged ? 1 : 0.2;
+  for (const k of ['L', 'R']) el('path', { d: flapPath(SIDE[k], st[k].t, FX, FY), fill: 'none', stroke: '#2b6cb0', 'stroke-width': DRAW_T * 3, 'stroke-linecap': 'round', opacity: op }, null, front);
+  el('path', { d: `M${fp([-WALL, 15])} Q${fp([-WALL, 0])} ${fp([-WALL + 14, 0])} L${fp([WALL - 14, 0])} Q${fp([WALL, 0])} ${fp([WALL, 15])}`, fill: 'none', stroke: '#2b6cb0', 'stroke-width': DRAW_T * 3, opacity: op }, null, front);
+  if (!engaged) el('text', { x: FX(-62), y: FY(105), fill: '#888' }, cur.tray < 0.03 ? '(brace pulled back toward you, not under the hooks)' : '(tray sliding…)', front);
+  if (cur.strap) el('path', { d: `M${fp([-43, 42])} C${fp([-40, 80])} ${fp([40, 80])} ${fp([43, 42])}`, fill: 'none', stroke: '#2f2f2f', 'stroke-width': 10, opacity: 0.8 }, null, front);
+  // arms, fingers, handles
+  for (const k of ['L', 'R']) {
+    const S = SIDE[k], s = st[k];
+    const mid = rotAbout([S.sg * 66, 34], S.P, S.rs * s.th);
+    el('path', { d: `M${fp(S.P)} L${fp(mid)} L${fp(s.Q)}`, fill: 'none', stroke: '#7d8790', 'stroke-width': 18, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, null, front);
+    el('circle', { cx: FX(S.P[0]), cy: FY(S.P[1]), r: 20, fill: '#5f6870' }, null, front);
+    el('circle', { cx: FX(S.P[0]), cy: FY(S.P[1]), r: 7, fill: '#ddd' }, null, front);
+    const F = follower(S, s.th, s.fd);
+    el('line', { x1: FX(F[0]), y1: FY(F[1]), x2: FX(s.K[0]), y2: FY(s.K[1]), stroke: '#e8a33d', 'stroke-width': 8, 'stroke-linecap': 'round' }, null, front);
+    el('circle', { cx: FX(s.Q[0]), cy: FY(s.Q[1]), r: 6, fill: '#333' }, null, front);
+    el('circle', { cx: FX(F[0]), cy: FY(F[1]), r: 6, fill: '#c0392b' }, null, front);
+    el('circle', { cx: FX(s.K[0]), cy: FY(s.K[1]), r: PIN_R * 3, fill: '#e8a33d', stroke: '#b97a1c', 'stroke-width': 2 }, null, front);
+    // handle (seen end-on from the front, it leans toward you as it goes forward)
+    const hx = S.sg * 96, psi = RATIO * Math.max(0, s.th);
+    const hl = 115 * Math.cos(psi * Math.PI / 180);
+    el('line', { x1: FX(S.P[0]), y1: FY(-14), x2: FX(hx), y2: FY(-14), stroke: '#6b4fa0', 'stroke-width': 5 }, null, front);
+    el('line', { x1: FX(hx), y1: FY(-14), x2: FX(hx), y2: FY(-14 + hl), stroke: '#6b4fa0', 'stroke-width': 10, 'stroke-linecap': 'round' }, null, front);
+    el('circle', { cx: FX(hx), cy: FY(-14 + hl), r: 11, fill: '#6b4fa0' }, null, front);
+  }
+  el('text', { x: FX(-108), y: FY(122) }, 'handle', front);
+  el('text', { x: FX(-92), y: FY(-14) + 40 }, 'arm pivot shaft (runs along the foot)', front);
+  const lq = st.L.Q; el('text', { x: FX(lq[0]) - 70, y: FY(lq[1] + 8) }, 'finger pivot', front);
+  el('text', { x: FX(st.L.K[0]) - 60, y: FY(st.L.K[1]) + 22 }, 'roller (end-on)', front);
+  document.getElementById('readout').textContent =
+    `Arm: left ${st.L.th.toFixed(1)}° (opens fully at ${SIDE.L.full.toFixed(1)}°), right ${st.R.th.toFixed(1)}° (opens fully at ${SIDE.R.full.toFixed(1)}°). ` +
+    `Finger flip: ${st.L.fd.toFixed(0)}° / ${st.R.fd.toFixed(0)}°. Flap open: ${(st.L.t * 100).toFixed(0)}% / ${(st.R.t * 100).toFixed(0)}%. ` +
+    `The hooked roller stays within ${SIDE.L.maxMiss.toFixed(1)} mm (left) / ${SIDE.R.maxMiss.toFixed(1)} mm (right) of where it should sit under the edge.`;
+}
+
+/* ===== C. loop plot (left side, world mm, zoomed) ===== */
+const loop = document.getElementById('loop');
+const S = SIDE.L;
+const seg = (fn, n = 40) => Array.from({ length: n + 1 }, (_, i) => fn(i / n));
+const PATHS = {
+  open:  seg(u => S.Kf(lerp(0, S.full, u), 0)),
+  back:  seg(u => S.Kf(lerp(S.full, S.rel, u), 0)),
+  flip:  seg(u => S.Kf(S.rel, lerp(0, FLIP, u))),
+  park:  seg(u => S.Kf(lerp(S.rel, PARK, u), FLIP)),
+  reset: seg(u => S.Kf(lerp(PARK, 0, u), lerp(FLIP, 0, u))),
+};
+// fit the view to the paths + the three flap-edge positions
+const allPts = [...Object.values(PATHS).flat(), S.E(0), S.E(REL), S.E(1)];
+const bx0 = Math.min(...allPts.map(p => p[0])) - 12, bx1 = Math.max(...allPts.map(p => p[0])) + 12;
+const by0 = Math.min(...allPts.map(p => p[1])) - 16, by1 = Math.max(...allPts.map(p => p[1])) + 10;
+const LS = Math.min(520 / (bx1 - bx0), 380 / (by1 - by0));
+const LX = x => 20 + (x - bx0) * LS, LY = y => 40 + (by1 - y) * LS;
+const lp = p => `${LX(p[0])},${LY(p[1])}`;
+const pathOf = pts => 'M' + pts.map(lp).join(' L');
+// clearance check of the flipped return, vs the closed flap (= your foot surface)
+const closedPoly = flapPoly(S, 0);
+let clearMin = 1e9;
+for (const p of [...PATHS.flip.slice(Math.floor(PATHS.flip.length * 0.5)), ...PATHS.park]) clearMin = Math.min(clearMin, polyD(p, closedPoly) - FLAP_T / 2 - PIN_R);
+function drawLoop() {
+  loop.innerHTML = '';
+  el('text', { class: 'title', x: 10, y: 18 }, `Path of the LEFT roller (seen end-on) (magnified ×${LS.toFixed(1)})`, loop);
+  const defs = el('defs', {}, null, loop); const cp = el('clipPath', { id: 'loopclip' }, null, defs);
+  el('rect', { x: 10, y: 28, width: 540, height: 400 }, null, cp);
+  const g = el('g', { 'clip-path': 'url(#loopclip)' }, null, loop);
+  for (const [t, o] of [[0, 0.9], [REL, 0.35], [1, 0.25]])
+    el('path', { d: flapPath(S, t, LX, LY), fill: 'none', stroke: '#2b6cb0', 'stroke-width': DRAW_T * LS, 'stroke-linecap': 'round', opacity: o }, null, g);
+  const tag = (t, txt) => { const e = S.E(t); el('text', { x: LX(e[0]) - 8, y: LY(e[1]) - DRAW_T * LS / 2 - 6, fill: '#1a4f8a', 'text-anchor': 'end' }, txt, g); };
+  tag(0, 'closed'); tag(REL, '40% open'); tag(1, 'fully open');
+  const arrowAt = (pts, col) => { const i = Math.floor(pts.length * 0.6), a = pts[i - 1], b = pts[i];
+    const ang = Math.atan2(LY(b[1]) - LY(a[1]), LX(b[0]) - LX(a[0])) * 180 / Math.PI;
+    el('path', { d: 'M-8,-6 L3,0 L-8,6', transform: `translate(${LX(b[0])},${LY(b[1])}) rotate(${ang})`, fill: 'none', stroke: col, 'stroke-width': 2.5 }, null, g); };
+  const badge = (p, n, col) => { el('circle', { cx: LX(p[0]), cy: LY(p[1]), r: 9, fill: '#fff', stroke: col, 'stroke-width': 2 }, null, g);
+    el('text', { x: LX(p[0]), y: LY(p[1]) + 4, 'text-anchor': 'middle', fill: col, 'font-weight': 600 }, n, g); };
+  const draw = (pts, col, w, dash, n, off) => { el('path', { d: pathOf(pts), fill: 'none', stroke: col, 'stroke-width': w, 'stroke-dasharray': dash || '' }, null, g); arrowAt(pts, col);
+    badge(add(pts[Math.floor(pts.length / 2)], off), n, col); };
+  draw(PATHS.open, '#1e8449', 4, '', '1', [3, 4]);
+  draw(PATHS.back.map(p => add(p, [0.5, -0.5])), '#c0392b', 2.5, '', '2', [2, -5]);
+  draw(PATHS.flip, '#c0392b', 3, '', '3', [4, -2]);
+  draw(PATHS.park, '#c0392b', 3, '', '4', [0, 4]);
+  draw(PATHS.reset, '#999', 2, '5 4', '5', [-4, -3]);
+  const s = sideState(S, cur.aL, cur.fL, cur.tray > 0.97);
+  el('circle', { cx: LX(s.K[0]), cy: LY(s.K[1]), r: Math.max(5, PIN_R * LS), fill: '#e8a33d', stroke: '#b97a1c', 'stroke-width': 2 }, null, g);
+  const key = [['1', '#1e8449', 'Opening (handle forward): the roller, under the edge, lifts it up and out.'],
+    ['2', '#c0392b', 'Easing back, still hooked: the flap closes under control.'],
+    ['3', '#c0392b', 'At 40% open the cam flips the finger. The roller rolls off past the edge tip.'],
+    ['4', '#c0392b', `Back to park with the finger up. It clears your foot by at least ${clearMin.toFixed(0)} mm.`],
+    ['5', '#888', 'Reset to home (re-hook). This only happens once the tray and brace are out.']];
+  key.forEach(([n, col, txt], i) => { const y = 448 + i * 15;
+    el('circle', { cx: 18, cy: y - 4, r: 7, fill: '#fff', stroke: col, 'stroke-width': 2 }, null, loop);
+    el('text', { x: 18, y, 'text-anchor': 'middle', fill: col, 'font-size': 10, 'font-weight': 600 }, n, loop);
+    el('text', { x: 32, y }, txt, loop); });
+}
+
+/* ===== E. forces ===== */
+(function forces() {
+  const rows = ['L', 'R'].map(k => {
+    const s = SIDE[k]; let rmax = 0;
+    for (const r of s.tab) rmax = Math.max(rmax, dist(s.Kh(r.th), s.P));
+    const T = FORCE_N * rmax / 1000, hand = T / (RATIO * HANDLE_M);
+    return `<tr><td style="text-align:left">${k === 'L' ? 'left' : 'right'}</td><td>${s.full.toFixed(0)}°</td><td>${(RATIO * s.full).toFixed(0)}°</td><td>${T.toFixed(1)} N·m</td><td>${hand.toFixed(1)} N (≈${(hand / 9.81).toFixed(1)} kg)</td></tr>`;
+  });
+  document.getElementById('forces').innerHTML =
+    `<table><tr><th style="text-align:left">side</th><th>arm swing</th><th>handle swing (2:1)</th><th>arm torque at 20 N</th><th>push on a 200 mm handle</th></tr>${rows.join('')}</table>`;
+})();
+
+/* ===== A. measurement plots ===== */
+(function drawMeas() {
+  const svg = document.getElementById('meas');
+  const sections = [['back', 'Back of the opening (your "Back" section)', 20], ['front', 'Front of the opening (your "Front" section)', 470]];
+  const rows = [];
+  for (const [k, title, ox] of sections) {
+    const M = MEAS[k], S = 2.2;
+    const X = x => ox + 205 + x * S, Y = y => 290 - y * S;
+    el('text', { class: 'title', x: ox, y: 16 }, title, svg);
+    // sole / base reference
+    el('line', { x1: X(-90), y1: Y(0), x2: X(90), y2: Y(0), stroke: '#ccc' }, null, svg);
+    el('text', { x: X(62), y: Y(0) + 13, class: 'dim' }, 'sole (y = 0)', svg);
+    // closed & open shell sketches
+    for (const [st, col, dash] of [['c', '#2b6cb0', ''], ['o', '#2b6cb0', '5 4']]) {
+      const Lp = M.L[st], Rp = M.R[st];
+      const tanL = st === 'c' ? [1, 0] : [0, 1], tanR = st === 'c' ? [-1, 0] : [0, 1];
+      const WbL = [-M.wall, 15], WbR = [M.wall, 15];
+      const seg = (Wb, E, t) => { const dd = dist(Wb, E); const p1 = [Wb[0], Wb[1] + 0.55 * dd], p2 = sub(E, mul(t, 0.35 * dd));
+        return `M${X(E[0])},${Y(E[1])} C${X(p2[0])},${Y(p2[1])} ${X(p1[0])},${Y(p1[1])} ${X(Wb[0])},${Y(Wb[1])}`; };
+      const bottom = `M${X(-M.wall)},${Y(15)} Q${X(-M.wall)},${Y(0)} ${X(-M.wall + 14)},${Y(0)} L${X(M.wall - 14)},${Y(0)} Q${X(M.wall)},${Y(0)} ${X(M.wall)},${Y(15)}`;
+      for (const d of [seg(WbL, Lp, tanL), seg(WbR, Rp, tanR), bottom])
+        el('path', { d, fill: 'none', stroke: col, 'stroke-width': 3, 'stroke-dasharray': dash, opacity: st === 'c' ? 0.9 : 0.45 }, null, svg);
+    }
+    // arcs + points
+    for (const key of ['L', 'R']) {
+      const P = PIV[key], pts = M[key];
+      const rC = dist(pts.c, P), rO = dist(pts.o, P), r = (rC + rO) / 2;
+      const a0 = angOf(sub(pts.c, P)), a1 = angOf(sub(pts.o, P));
+      const A = (a) => [P[0] + r * Math.cos(a * Math.PI / 180), P[1] + r * Math.sin(a * Math.PI / 180)];
+      let dpath = '';
+      for (let i = 0; i <= 30; i++) { const q = A(lerp(a0 - 4, a1 + 4, i / 30)); dpath += (i ? 'L' : 'M') + X(q[0]) + ',' + Y(q[1]); }
+      el('path', { d: dpath, fill: 'none', stroke: '#c0392b', 'stroke-width': 2 }, null, svg);
+      el('line', { x1: X(P[0]), y1: Y(P[1]), x2: X(A(a0)[0]), y2: Y(A(a0)[1]), stroke: '#c0392b', 'stroke-dasharray': '3 3', opacity: 0.5 }, null, svg);
+      el('line', { x1: X(P[0]), y1: Y(P[1]), x2: X(A(a1)[0]), y2: Y(A(a1)[1]), stroke: '#c0392b', 'stroke-dasharray': '3 3', opacity: 0.5 }, null, svg);
+      el('circle', { cx: X(P[0]), cy: Y(P[1]), r: 5, fill: '#c0392b' }, null, svg);
+      for (const [st, fill] of [['c', '#111'], ['p', '#fff'], ['o', '#111']]) {
+        el('circle', { cx: X(pts[st][0]), cy: Y(pts[st][1]), r: 4, fill, stroke: '#111', 'stroke-width': 1.5 }, null, svg);
+      }
+      const dev = Math.max(...['c', 'p', 'o'].map(s => Math.abs(dist(pts[s], P) - r)));
+      rows.push(`<tr><td style="text-align:left">${k} / ${key === 'L' ? 'left' : 'right'} flap</td><td>${(pts.o[0] - pts.c[0]).toFixed(0)}</td><td>${(pts.o[1] - pts.c[1]).toFixed(0)}</td><td>${r.toFixed(0)}</td><td>${(a1 - a0).toFixed(0)}°</td><td>${dev.toFixed(1)}</td></tr>`);
+    }
+    el('text', { x: X(-52) - 20, y: Y(-12) + 20, fill: '#c0392b' }, 'pivot', svg);
+    el('text', { x: X(40), y: Y(-12) + 20, fill: '#c0392b' }, 'pivot', svg);
+  }
+  el('text', { x: 20, y: 325, class: 'dim' }, '● measured closed / open    ○ partly open (sideways position assumed)    — red arc: path of a point on an arm swinging about the pivot    solid shell = closed, dashed = fully open', svg);
+  document.getElementById('fitTable').innerHTML =
+    `<table><tr><th style="text-align:left">flap</th><th>sideways move (mm)</th><th>rise (mm)</th><th>arc radius (mm)</th><th>arm swing</th><th>worst miss (mm)</th></tr>${rows.join('')}</table>`;
+})();
+
+
+
+/* ===== animation driver ===== */
+function drawAll() { drawFront(); drawLoop(); }
+function tick() {
+  let moving = false;
+  for (const k in target) {
+    const d = target[k] - cur[k];
+    if (Math.abs(d) > 0.002) { cur[k] += d * 0.07; moving = true; } else cur[k] = target[k];
+  }
+  drawAll();
+  if (moving) requestAnimationFrame(tick);
+}
+const stepsDiv = document.getElementById('steps');
+STEPS.forEach((st, i) => { const b = document.createElement('button'); b.textContent = st.name; b.onclick = () => go(i); stepsDiv.appendChild(b); });
+const play = document.createElement('button'); play.textContent = '▶ Play all';
+play.onclick = () => STEPS.forEach((_, i) => setTimeout(() => go(i), i * 2600));
+stepsDiv.appendChild(play);
+function go(i) {
+  const st = STEPS[i];
+  [...stepsDiv.children].forEach((b, j) => b.classList.toggle('on', j === i));
+  document.getElementById('caption').textContent = st.caption || st.cap;
+  if (st.foot === 0) cur.foot = 0;
+  cur.strap = st.strap;
+  // the reset happens with the tray out: jump the fingers back only once the brace has left
+  target = Object.fromEntries(Object.entries(st).filter(([k]) => !['name', 'cap'].includes(k)));
+  requestAnimationFrame(tick);
+}
+const q = +new URLSearchParams(location.search).get('step') || 0;
+go(q); cur = { ...target }; drawAll();
+</script>
+</body>
+</html>
