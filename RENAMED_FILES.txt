@@ -34,5 +34,4 @@ calc/slide_out.js
 calc/snap.js
 calc/stl_views.py
 calc/underside.py
-dafo_opener_v7.html
 gauges/make_gauges.py
