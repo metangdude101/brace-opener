@@ -170,3 +170,9 @@ Checked: left vs right (saddle + metal) clear at 0/0, 45/45, 0/45, 45/0; metal s
    Assemble: nuts into the pockets, metal flange on top, 4 x M3 x 12 (+ washers); then put the saddle on the arms (the arm tips
    close the pockets) and fit the 2 x M4 x 50.  The metal flange is longer at the front (reaches over the plain arm) and has one
    inside corner with a 1/8" relief hole - re-print drawings/metal_hook_v2_template.pdf.
+
+---- 2026-12-18: beam_bolt_spacer.stl (print 1) ----
+One printed spacer (20 x 50 x 11 mm, two 4.6 mm holes 30 mm apart) that goes on the strip's top under the 3-layer beam, between the
+bottom-layer pieces, instead of the plywood squares + washers.  The two M4 x 50 bolts pass through it into the strip's nut traps.
+Height 11.0 mm (= bottom board 19.3 - 8 strip, minus 0.3 so the bolts clamp it).  If it rattles, add a washer; if your bottom board
+is a different thickness, change BOLT_SPACER_H in cad/wood_saddle.scad.  Print flat, 30% infill.

@@ -62,3 +62,14 @@ module wood_toe_cap() {                           // slides over the beam's fron
     }
 }
 module wood_beam() { color("burlywood") translate([-WOOD_W / 2, BEAM_Y0, WB]) cube([WOOD_W, BEAM_Y1 - BEAM_Y0, WOOD_H]); }   // for views / checks
+
+// Bolt spacer (2026-12-18) for the 3-layer beam: fills the gap between the strip's top (Z -50) and the underside of the beam's
+// top two layers over the strip, so tightening the 2 x M4 x 50 doesn't bow the beam.  One piece for both bolts (strip y -30 and 0).
+// Gap = bottom-layer board thickness - 8 (strip).  For a 19.3 board that is 11.3; printed 11.0 so the bolts clamp it (add a washer if loose).
+BOLT_SPACER_H = 11.0;
+module beam_bolt_spacer() {
+    difference() {
+        hull() for (y = [-30, 0]) translate([0, y, 0]) cylinder(d = 20, h = BOLT_SPACER_H, $fn = 64);
+        for (y = [-30, 0]) translate([0, y, -1]) cylinder(d = 4.6, h = BOLT_SPACER_H + 2, $fn = 32);
+    }
+}

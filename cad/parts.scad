@@ -72,6 +72,7 @@ module dots(n, x, y, z) { for (i = [0 : n - 1]) translate([x + 3 * i, y, z - 0.6
 if (part == "stop_sleeve") stop_sleeve();
 if (part == "beam_spacer_rear") beam_spacer(0);
 if (part == "beam_spacer_front") beam_spacer(1);
+if (part == "beam_bolt_spacer") beam_bolt_spacer();
 if (part == "wood_heel_foot") wood_heel_foot();
 if (part == "wood_toe_foot") wood_toe_foot();
 if (part == "wood_spacer") wood_spacer();
