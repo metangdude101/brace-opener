@@ -116,8 +116,8 @@ HK_CHEEK_T = 5;                     // hook cheek on the geared arm's rear face:
 MH_T = 1.6;  MH_L = 36;  MH_TAB = 12;  MH_LIP = 6;  MH_HOLE_U = [8, 28];  MH_HOLE_O = 6;   // thickness, length along the tip line, top tab, lip, screw positions
 
 // ---- 2026-11-30 separate beam spacers (bolt onto the module's stubs; thickness follows the beam width) ----
-BEAM_W = 65;                              // width of the beam between the modules (wood: 64..65).  Change and rebuild beam_spacer for another beam.
-SP_GAP = 0.5;                             // spacer to beam side
+BEAM_W = 63.6;                              // width of the beam between the modules (wood: 64..65).  Change and rebuild beam_spacer for another beam.
+SP_GAP = 0.1;                             // spacer to beam side, each side.  2026-12-21: the built beam measures 63.2 .. 63.6 where the spacers touch, so BEAM_W is its widest (63.6) and 0.1 is left as leeway: gap is 0.1 mm at the widest spot, 0.3 at the narrowest (0 = touching, but then a wider spot will not go in)
 SP_Y = [[FR_REAR_Y[0], PM_REAR_Y[1]], PM_FRONT_Y];   // rear and front stubs / spacers (Y ranges)
 SP_DT_W = 8;  SP_DT_D = 4;  SP_DT_CLR = 0.2;   // dovetail: width at the stub face (widens by 2 over its depth), depth, clearance per side (no screws)
 // ---- 2026-12-12 METAL hook v2: big C (lip + tall plate + long top flange to the arms) on a small printed SADDLE ----
@@ -126,3 +126,21 @@ MH2_SADDLE_X = 55.5;  MH2_FL_Y = [24, -24];         // flange outer corners at |
 MH2_HOLES = [[43, -13.5], [51, -13.5], [43, 16.6], [51, 16.6]];   // |x|, Y of the 4 x M3 x 12 flange screws: over the geared arm's tip and the plain arm's tip
 MH2_NUT_TOP = 84.5;               // hex nut pockets open on the saddle's UNDERSIDE (Z 81 .. 84.5); the arm tips close them, the screw pulls the nut up
 MH2_FL_FRONT_IN = 35;             // flange front edge: from the plate's front end to |x| 35 at Y 24, then straight to the outer corner
+
+// ---- ADJUSTABLE beam spacers (2026-12-21) ----
+// Each spacer holds a pad (touches the beam) pushed out by a wedge that an M3 x 12 set screw drives along a ramp in the spacer.
+// The screw comes in from the spacer's OUTER Y end (heel end of the rear spacer, toe end of the front one), so nothing sticks up above the beam.
+// Plan frame (x, s): x = |x| in the machine, s = distance from the spacer's outer Y end.
+SPA_FACE_X = 33.0;  SPA_LIP_T = 1.1;                 // lips that retain the pad: x 33.0 .. 34.1
+SPA_HEAD = 3.6;  SPA_FLANGE = 1.2;                   // pad: head (through the mouth between the lips) + flange (behind the lips)
+SPA_PAD_P = SPA_HEAD + SPA_FLANGE;
+SPA_F_RET = 32.8;  SPA_TRAVEL = 6.6;  SPA_M = 1/3;   // pad face |x| fully retracted; wedge travel along s; ramp slope dx/ds (pad face goes out TRAVEL * M = 2.2 mm to 30.6)
+SPA_S0 = 5.0;  SPA_S1 = 16.4;  SPA_LEN = 18.4;       // pocket start / end and spacer length along s (screw wall = 0..5)
+SPA_XW16 = 37.9;                                     // ramp (pocket back wall) |x| at s = 16.2
+SPA_PAD_S = [5.1, 16.2];  SPA_HEAD_S = [6.95, 14.35];  SPA_WEDGE_S = [5.1, 9.6];
+SPA_CL = 0.1;  SPA_Z0 = -48;                         // pocket clearance, pocket floor
+SPA_FRONT_Y1 = 13.0;                                 // front spacer is lengthened toward the toes (was 8.5) to make room for the adjuster
+
+// ---- crush ribs on the OLD fixed beam spacers (2026-12-21) ----
+SPF_RIB_H = 0.5;  SPF_RIB_BASE = 1.6;  SPF_RIB_TOP = 0.4;        // vertical ridges on the beam face: height, width at the base, width at the tip
+SPF_RIB_Y = [[-38.8, -32.8, -26.8], [-2.45, 5.55]];               // rib centres (Y) on the rear / front spacer

@@ -176,3 +176,26 @@ One printed spacer (20 x 50 x 11 mm, two 4.6 mm holes 30 mm apart) that goes on 
 bottom-layer pieces, instead of the plywood squares + washers.  The two M4 x 50 bolts pass through it into the strip's nut traps.
 Height 11.0 mm (= bottom board 19.3 - 8 strip, minus 0.3 so the bolts clamp it).  If it rattles, add a washer; if your bottom board
 is a different thickness, change BOLT_SPACER_H in cad/wood_saddle.scad.  Print flat, 30% infill.
+
+---- 2026-12-21: ADJUSTABLE beam spacers (replace the fixed ones; the fixed version with the beam face at 31.9 mm is in alt_fixed_spacers/) ----
+beam_spacer_rear.stl (1 right as drawn + 1 mirrored for the left), beam_spacer_front.stl (same), beam_spacer_pad.stl (print 4), beam_spacer_wedge.stl (print 4).
+  Each spacer has a pocket with a ramp.  A pad (touches the beam) sits in front of a wedge; an M3 x 12 set screw (+ M3 nut in the slot at the top of the spacer)
+  enters from the spacer's OUTER Y end (heel end of the rear spacer, toe end of the front one) along the ramp and pushes the wedge, which pushes the pad
+  toward the beam.  The pad face moves from 32.8 mm (retracted) to 30.6 mm from the centreline (about 0.17 mm per screw turn); the lips stop it at 30.4.
+  Drop the nut, the pad (narrow head toward the beam) and the wedge (square end toward the screw) in from the top, thread the screw in, then drop the spacer into the module's groove.
+  The front spacer is 4.5 mm longer toward the toes (Y to 13.0) than before; the dovetail is still where the module's groove is.
+  Pad and wedge are the same STL for all four places (turn them over to fit).  Print the spacers standing upright.
+  All four spacer files are in their FINAL orientation and position (right rear spacer, pad retracted), so they overlay in a viewer.  Flat-lying copies of the pad and wedge for printing are in print_flat/.
+  Checked in CAD (OpenSCAD): no overlaps between spacer, pad, wedge, module and arms at 0, 3.3 and 6.6 mm of wedge travel; the wedge touches the ramp and the pad touches the lips.
+  NOT printed or tried.  bambu_projects/beam_spacer.3mf is the old one.
+
+---- 2026-12-21: crush ribs on the fixed spacers (alt_fixed_spacers/) ----
+alt_fixed_spacers/beam_spacer_rear.stl (3 ribs) and beam_spacer_front.stl (2 ribs): vertical ridges 0.5 mm high (1.6 mm wide at the base, 0.4 at the tip, nearly the full height) on the beam face.
+  The flat face is still at 31.9 mm from the centreline; the rib tips are at 31.4 mm, so a beam 63.2 to 63.6 wide (31.6 .. 31.8 per side) squashes them by 0.2 to 0.4 mm and leaves 0.1 to 0.3 mm in reserve.
+  Print upright, quantities as before (one right, one mirrored left, of each).  Not printed or tried; use a softer print (3 walls, no ironing) if the ribs are too stiff.
+
+---- 2026-12-21: fixed spacers with the faces 0.5 mm closer (alt_fixed_spacers_0.5mm_closer/) ----
+beam_spacer_rear.stl / beam_spacer_front.stl: plain flat face (no ribs) at 31.4 mm from the centreline (the other fixed set is at 31.9).  Built with cad/params.scad SP_GAP = -0.4
+  (BEAM_W 63.6): openscad -D 'part="beam_spacer_fixed_rear"' -D 'SP_GAP=-0.4' -D 'SPF_RIB_Y=[[],[]]' ...
+  WARNING: a beam that is 63.2 .. 63.6 mm wide (31.6 .. 31.8 per side) does NOT fit between faces 31.4 from the centreline: it needs a beam of 62.8 mm or less
+  (or planing about 0.4 mm off each side).  Not printed or tried.

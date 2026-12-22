@@ -92,9 +92,11 @@ module base_modular_all() { pivot_module_part(-1); pivot_module_part(1); strip_p
 
 // separate beam spacer (right side; the same part fits the left turned round, since it is symmetric in Y).  Slides DOWN into the
 // module stub's dovetail groove from above; no screws (it is trapped between the module and the beam and only ever pushed against the module)
-module beam_spacer(i) {                   // i = 0 rear, 1 front
+module beam_spacer_fixed(i) {             // OLD non-adjustable spacer.  i = 0 rear, 1 front
     y = SP_Y[i];  xi = BEAM_W / 2 + SP_GAP;  yc = (y[0] + y[1]) / 2;
     union() {
+        for (yr = SPF_RIB_Y[i]) translate([0, 0, BASE_TOP + 1]) linear_extrude(STRUT_TOP - BASE_TOP - 2)      // crush ribs on the beam face (they flatten against the wood)
+            polygon([[xi + 0.3, yr - SPF_RIB_BASE / 2], [xi - SPF_RIB_H, yr - SPF_RIB_TOP / 2], [xi - SPF_RIB_H, yr + SPF_RIB_TOP / 2], [xi + 0.3, yr + SPF_RIB_BASE / 2]]);
         difference() {
             intersection() {                                                          // flat-bottomed block resting on the strip's end lip (top flush at BASE_TOP)
                 rbox([xi, y[0], BASE_TOP - 2], [MOD_X_IN + 2, y[1], STRUT_TOP], 1.5);
@@ -109,3 +111,58 @@ module beam_spacer(i) {                   // i = 0 rear, 1 front
     }
 }
 // print the spacers lying on a Y face (the side profile with the 45 deg underside flat on the bed)
+
+
+// ---- ADJUSTABLE beam spacers (2026-12-21) ----  plan frame (x, s), see params.scad
+function spa_xw(s) = SPA_XW16 + SPA_M * (16.2 - s);           // ramp |x| at s (ideal surface the wedge's back rides on)
+SPA_AX_P = [39.4, 5.7];                                       // centre of the wedge's outer end face at rest
+SPA_AX_ANG = atan2(3, -1);                                    // screw axis = the ramp direction (-1/3 in x per +1 in s), in the (x, s) plane
+SPA_AX_Z = (BASE_TOP + STRUT_TOP) / 2;
+SPA_PZ0 = SPA_Z0 + 0.4;  SPA_PZ1 = STRUT_TOP - 0.5;           // pad and wedge height range
+module spa_pad2d() {                                          // pad at the retracted position
+    f = SPA_F_RET;
+    translate([f, SPA_HEAD_S[0]]) square([SPA_HEAD + 0.01, SPA_HEAD_S[1] - SPA_HEAD_S[0]]);
+    translate([f + SPA_HEAD, SPA_PAD_S[0]]) square([SPA_FLANGE, SPA_PAD_S[1] - SPA_PAD_S[0]]);
+}
+module spa_wedge2d() {                                        // wedge at the retracted position; front flat on the pad, back on the ramp, outer end square to the screw
+    xf = SPA_F_RET + SPA_PAD_P;
+    polygon([[xf, SPA_WEDGE_S[0]], [spa_xw(6.3), 6.3], [spa_xw(SPA_WEDGE_S[1]), SPA_WEDGE_S[1]], [xf, SPA_WEDGE_S[1]]]);
+}
+module spa_prism(z0, z1) { translate([0, 0, z0]) linear_extrude(z1 - z0) children(); }
+module spa_map(i) {                                           // plan frame (x, s) -> machine (x, y):  rear s runs +Y from the heel end, front s runs -Y from the toe end
+    if (i == 0) translate([0, SP_Y[0][0], 0]) children();
+    else multmatrix([[1, 0, 0, 0], [0, -1, 0, SPA_FRONT_Y1], [0, 0, 1, 0], [0, 0, 0, 1]]) children();
+}
+module beam_spacer(i) {                   // i = 0 rear, 1 front (right side; mirror for the left)
+    y0 = i == 0 ? SP_Y[0][0] : SP_Y[1][0];  y1 = i == 0 ? SP_Y[0][1] : SPA_FRONT_Y1;  yc = (SP_Y[i][0] + SP_Y[i][1]) / 2;
+    union() {
+        difference() {
+            intersection() {
+                rbox([SPA_FACE_X, y0, BASE_TOP - 2], [MOD_X_IN + 2, y1, STRUT_TOP], 1.5);
+                translate([-100, -200, BASE_TOP]) cube([200, 400, 100]);
+            }
+            translate([MOD_X_IN, -200, -100]) cube([50, 400, 200]);                          // flat face against the stub
+            spa_map(i) {
+                spa_prism(SPA_Z0, STRUT_TOP + 1) union() {                                   // pocket (open at the top) + mouth through the lips
+                    offset(delta = SPA_CL) polygon([[SPA_FACE_X + SPA_LIP_T, SPA_S0], [spa_xw(SPA_S0), SPA_S0], [spa_xw(SPA_S1), SPA_S1], [SPA_FACE_X + SPA_LIP_T, SPA_S1]]);
+                    translate([SPA_FACE_X - 2, SPA_HEAD_S[0] - SPA_CL]) square([SPA_LIP_T + 2.5, SPA_HEAD_S[1] - SPA_HEAD_S[0] + 2 * SPA_CL]);
+                }
+                translate([SPA_AX_P[0], SPA_AX_P[1], SPA_AX_Z]) rotate([0, 0, SPA_AX_ANG]) {
+                    translate([-8, 0, 0]) rotate([0, 90, 0]) cylinder(d = 3.4, h = 8, $fn = 24);          // screw hole
+                    translate([-3.9, -2.85, -3.3]) cube([2.6, 5.7, STRUT_TOP - SPA_AX_Z + 3.3 + 1]);        // M3 nut slot, open at the top (drop the nut in from above)
+                }
+            }
+        }
+        intersection() {                                                                   // dovetail tongue (unchanged: stays where the module's groove is)
+            translate([0, yc, BASE_TOP + 0.3]) linear_extrude(STRUT_TOP - BASE_TOP - 0.3) sp_dovetail(SP_DT_CLR);
+            translate([MOD_X_IN - 2, -200, BASE_TOP]) cube([20, 400, STRUT_TOP - BASE_TOP]);
+        }
+    }
+}
+module beam_spacer_pad() { spa_prism(SPA_PZ0, SPA_PZ1) spa_pad2d(); }
+module beam_spacer_wedge() { spa_prism(SPA_PZ0, SPA_PZ1) spa_wedge2d(); }
+// print: lying on the front (beam-side) face
+module beam_spacer_pad_print() { translate([0, 0, -SPA_F_RET]) rotate([0, -90, 0]) translate([0, 0, 0]) beam_spacer_pad(); }
+module beam_spacer_wedge_print() { translate([0, 0, -SPA_F_RET - SPA_PAD_P]) rotate([0, -90, 0]) beam_spacer_wedge(); }
+// assembly / check view: pad + wedge pushed in by d (mm of wedge travel along s, 0 .. SPA_TRAVEL)
+module beam_spacer_adjuster(i, d) { spa_map(i) { translate([-d * SPA_M, 0, 0]) spa_prism(SPA_PZ0, SPA_PZ1) spa_pad2d(); translate([-d * SPA_M, d, 0]) spa_prism(SPA_PZ0, SPA_PZ1) spa_wedge2d(); } }

@@ -11,7 +11,7 @@ include <saddle.scad>
 include <wood_saddle.scad>
 // choose with:  OpenSCAD -D 'part="tray_rear"' -o out.stl parts.scad     (see build.sh)
 part = "assembly";
-thetaL = 0;  thetaR = 0;
+thetaL = 0;  thetaR = 0;  adj_d = 0;
 // pose with e.g.  -D thetaL=9.2 -D thetaR=18.9   (degrees; 0 = home, + = opening)
 // pivot rod with a shaft collar against the outer face of each pillow block (for assembly views only: the rod and collars are bought parts)
 module collar_shape() { difference() { rotate([-90, 0, 0]) cylinder(d = COLLAR_OD, h = COLLAR_W, $fn = 48); translate([0, -1, 0]) rotate([-90, 0, 0]) cylinder(d = PIVOT_ROD_D, h = COLLAR_W + 2, $fn = 32); } }
@@ -73,6 +73,15 @@ if (part == "stop_sleeve") stop_sleeve();
 if (part == "beam_spacer_rear") beam_spacer(0);
 if (part == "beam_spacer_front") beam_spacer(1);
 if (part == "beam_bolt_spacer") beam_bolt_spacer();
+
+if (part == "beam_spacer_fixed_rear") beam_spacer_fixed(0);
+if (part == "beam_spacer_fixed_front") beam_spacer_fixed(1);
+if (part == "beam_spacer_pad") spa_map(0) beam_spacer_pad();               // as installed in the right rear spacer, pad retracted
+if (part == "beam_spacer_wedge") spa_map(0) beam_spacer_wedge();           // as installed in the right rear spacer, pad retracted
+if (part == "beam_spacer_pad_flat") beam_spacer_pad_print();               // lying on the beam-side face (for printing)
+if (part == "beam_spacer_wedge_flat") beam_spacer_wedge_print();
+if (part == "chk_adj") { beam_spacer(0); beam_spacer_adjuster(0, adj_d); }
+if (part == "chk_adj_front") { beam_spacer(1); beam_spacer_adjuster(1, adj_d); }
 if (part == "wood_heel_foot") wood_heel_foot();
 if (part == "wood_toe_foot") wood_toe_foot();
 if (part == "wood_spacer") wood_spacer();
